@@ -102,6 +102,7 @@
   let turnKey;
   let careerScene = null;
   let fieldIntroSeen = GameSave.loadFieldIntro();
+  let liveCoachSeen = GameSave.loadLiveCoach();
   let seenTips = GameSave.loadTips();
   let activeTip = null;
   let activeTipScreen = null;
@@ -190,7 +191,13 @@
 
   const touch = matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0;
   const stadium = new AtBat($('diamond'), {
-    status: updateControls, countdown: updateCountdown, spendGauge, resolve, advance, present, skill: announceSkill,
+    status: updateControls, liveControls: updateLiveControls,
+    liveHint: message => {
+      $('live-status').dataset.coach = 'false';
+      $('live-status').textContent = message;
+      $('live-controls').hintUntil = performance.now() + 1600;
+    },
+    countdown: updateCountdown, spendGauge, resolve, advance, present, skill: announceSkill,
     replay: clip => {
       if (careerScene?.mode === 'manager') {
         const match = careerScene.match;
@@ -1146,11 +1153,167 @@
     $('today-pitches').replaceChildren(...rows);
   }
 
+  const liveRunnerNames = ['타자', '1루 주자', '2루 주자', '3루 주자'];
+  const liveBaseNames = ['홈', '1루', '2루', '3루', '홈'];
+  const liveBases = [1, 2, 3, 4];
+  const risk = race => !race ? '' : race.margin > .25 ? 'out' : race.margin < -.25 ? 'safe' : 'close';
+  const textOf = (element, text) => { if (element.textContent !== text) element.textContent = text; };
+
+  function liveButton(label, action, key) {
+    const button = Object.assign(document.createElement('button'), { type: 'button', className: 'button', textContent: label });
+    if (key) button.append(Object.assign(document.createElement('kbd'), { textContent: key }));
+    button.onclick = event => {
+      action();
+      if (event.detail) button.blur();
+      updateLiveControls(stadium, true);
+    };
+    return button;
+  }
+
+  function chooseThrowLabel(button, race, recommended, label) {
+    const detail = race ? liveRunnerNames[race.runner?.from ?? race.from] + ' · ' +
+      (risk(race) === 'close' ? '접전' : race.margin > 0 ? '아웃 가능' : '늦음') : '경합 없음';
+    button.dataset.risk = risk(race);
+    button.dataset.recommended = String(recommended);
+    textOf(button.querySelector('.throw-label'), (recommended ? '★ ' : '') + label);
+    textOf(button.querySelector('small'), detail);
+  }
+
+  function updateLiveControls(atBat, force = false) {
+    const panel = $('live-controls');
+    const sequence = atBat.liveCut;
+    const timeline = sequence?.timeline;
+    const live = timeline?.live;
+    panel.hidden = !live;
+    $('game').dataset.liveControl = String(Boolean(live));
+    if (!live) {
+      panel.sequence = null;
+      return;
+    }
+    const status = $('live-status');
+    const actions = $('live-actions');
+    const summary = $('live-summary');
+    const call = $('live-call');
+    const { attack, liveSpeed } = atBat.context;
+    const now = performance.now();
+    if (panel.sequence !== sequence) {
+      panel.sequence = sequence;
+      panel.hintUntil = attack && !liveCoachSeen ? now + 3800 : 0;
+      panel.lastCall = null;
+      panel.nextPaint = 0;
+      call.textContent = '';
+      panel.dataset.side = attack ? 'attack' : 'defense';
+      summary.hidden = true;
+      status.dataset.coach = String(Boolean(panel.hintUntil));
+      if (panel.hintUntil) {
+        status.textContent = '주자 버튼으로 하나씩 보낼 수 있어요.';
+        liveCoachSeen = true;
+        GameSave.saveLiveCoach();
+      }
+      if (attack) {
+        actions.replaceChildren(...timeline.runners.filter(runner => live.eligible(runner)).map(runner => {
+          const { from } = runner;
+          const row = document.createElement('div');
+          row.className = 'live-runner';
+          row.dataset.from = from;
+          const info = document.createElement('div');
+          const label = Object.assign(document.createElement('strong'), { textContent: liveRunnerNames[from] });
+          label.append(Object.assign(document.createElement('kbd'), { textContent: from || 'Q' }));
+          info.append(label, document.createElement('small'));
+          const controls = [ [-1, '◀ 귀루'], [0, '■ 멈춤'], [1, '진루 ▶'] ].map(([direction, text]) =>
+            liveButton(text, () => { if (!atBat.paused) live.command(from, direction); }));
+          const reset = liveButton('↺ 자동', () => { if (!atBat.paused) live.restoreAuto(from); });
+          reset.setAttribute('aria-label', liveRunnerNames[from] + ' 자동으로');
+          reset.title = '자동으로';
+          reset.classList.add('live-auto');
+          row.append(info, ...controls, reset);
+          return row;
+        }));
+      } else {
+        actions.replaceChildren(...[...liveBases, 'C'].map(base => {
+          const button = liveButton('', () => {
+            if (!atBat.paused) base === 'C' ? live.cutoff() : live.throwTo(base);
+          }, String(base));
+          button.prepend(Object.assign(document.createElement('span'), { className: 'throw-label',
+            textContent: base === 'C' ? '컷오프' : liveBaseNames[base] }));
+          button.append(document.createElement('small'));
+          button.dataset.base = base;
+          return button;
+        }));
+      }
+    }
+    const latest = sequence.visibleVerdicts.at(-1);
+    if (latest && panel.lastCall !== latest) {
+      panel.lastCall = latest;
+      force = true;
+      call.textContent = liveBaseNames[latest.base] + ' ' + liveRunnerNames[latest.from] + (latest.out ? ' 아웃!' : ' 세이프!');
+    }
+    if (live.outcome && atBat.transition) {
+      if (!summary.hidden) return;
+      const { play, previous } = atBat.transition;
+      const outs = previous.outs + play.actions.filter(action => action.to == null).length;
+      status.dataset.coach = 'false';
+      textOf(status, '주루 결과  ·  아웃 ' + previous.outs + ' → ' + outs);
+      summary.replaceChildren(...timeline.runners.map(runner => {
+        const action = play.actions.find(action => action.from === runner.from);
+        const retired = live.verdicts.find(event => event.out && event.from === runner.from);
+        const base = action?.to ?? play.state.bases.indexOf(runner.id) + 1;
+        const out = action?.to === null;
+        const disallowed = base !== 4 && runner.scoredAt !== undefined;
+        const result = out ? (retired?.base ? liveBaseNames[retired.base] + ' 아웃' : '뜬공 아웃') :
+          base === 4 ? '득점' : disallowed ? '득점 미인정' : base ? liveBaseNames[base] + ' 세이프' : '이닝 종료';
+        const item = document.createElement('div');
+        item.dataset.outcome = out ? 'out' : base && !disallowed ? 'safe' : '';
+        item.append(liveRunnerNames[runner.from], Object.assign(document.createElement('strong'), { textContent: result }));
+        return item;
+      }));
+      actions.hidden = true;
+      summary.hidden = false;
+      return;
+    }
+    actions.hidden = false;
+    if (!force && now < panel.nextPaint) return;
+    panel.nextPaint = now + 75;
+    if (attack) {
+      if (now >= panel.hintUntil || live.selected != null && status.dataset.coach === 'false') {
+        status.dataset.coach = 'false';
+        textOf(status, '주루 조작');
+      }
+      for (const row of actions.children) {
+        const runner = timeline.runners.find(item => item.from === Number(row.dataset.from));
+        const active = live.eligible(runner);
+        const race = live.prediction(runner);
+        row.dataset.risk = runner.out ? 'out' : risk(race?.run > .01 ? race : null);
+        row.dataset.selected = String(live.selected === runner.from && active);
+        row.dataset.mode = runner.manual ? '수동' : '자동';
+        for (const button of row.querySelectorAll('button')) button.disabled = !active;
+        row.querySelector('.live-auto').disabled = !active || !runner.manual;
+        textOf(row.querySelector('small'), runner.out ? '아웃' : runner.position >= 4 ? '홈 도착' :
+          row.dataset.mode + ' · ' + (runner.waiting ? '멈춤' : race ?
+            liveBaseNames[race.base] + (race.run > .01 ? ' ' + race.run.toFixed(1) + '초' : ' 도착') : '대기'));
+      }
+    } else {
+      const { holder, inFlight, target, available, choices, recommended, left, relayBase, relayRace } = live.defense;
+      textOf(status, inFlight ? liveBaseNames[target] + ' 송구 중' : !holder ? '타구 추적 · 포구 대기' :
+        !available ? '송구 종료' : PlaySim.names[holder] + ' 포구 · ' + (recommended ?
+          '자동 → ' + liveBaseNames[recommended] + ' ' + (left / (liveSpeed ?? .75)).toFixed(1) + '초' : '공 유지'));
+      for (const button of actions.children) {
+        const base = Number(button.dataset.base);
+        button.disabled = !available;
+        if (base) chooseThrowLabel(button, choices[base - 1], base === recommended, liveBaseNames[base]);
+        else chooseThrowLabel(button, relayRace, false, relayBase ? '컷오프 · ' + liveBaseNames[relayBase] : '컷오프');
+      }
+    }
+  }
+
   function updateFieldControls(atBat) {
     const { phase, fieldScene: scene, context } = atBat;
     const active = ['fieldCatch', 'fieldThrow', 'fieldRun', 'pickoff'].includes(phase);
-    $('field-controls').hidden = !active;
-    $('field-controls').dataset.phase = phase;
+    const fieldControls = $('field-controls');
+    fieldControls.hidden = !active;
+    fieldControls.dataset.phase = phase;
+    const container = phase === 'fieldThrow' ? $('live-controls').parentElement : $('diamond').parentElement;
+    if (fieldControls.parentElement !== container) container.prepend(fieldControls);
     $('action').closest('.plate-dock').hidden = active;
     $('running-dock').hidden = !atBat.canRun() || !['batReady', 'release'].includes(phase);
     if (!$('running-dock').hidden && current === 'game' && !context.liveControls) showTip('running', 'game');
@@ -1226,14 +1389,20 @@
         case 'fieldThrow': {
           caption(scene.relay ? '외야 안타! 주자가 ' + ['2루', '3루', '홈'][scene.relayRunner.target - 2] + '으로 달립니다!' :
             '공을 잡았습니다. 송구할 베이스를 고릅니다.');
-          const bases = ['1루', '2루', '3루', '홈'];
-          const picks = bases.flatMap((label, index) => {
-            const base = index + 1;
+          const previews = liveBases.map(base => ({ base, race: atBat.throwPreview(base) }));
+          const preferred = scene.relay ? scene.relayRunner.target : Fielding.wantedBase(scene.options.game, scene.ball);
+          const recommended = previews.filter(item => item.race).sort((a, b) =>
+            b.race.margin - a.race.margin || Number(b.base === preferred) - Number(a.base === preferred))[0]?.base ?? preferred;
+          const picks = previews.flatMap(({ base, race }) => {
+            const label = liveBaseNames[base];
             if (scene.relay && base === 1) return [];
-            const button = control('field-base-' + base, label, String(base), event => {
+            const button = control('field-base-' + base, '', String(base), event => {
               if (!event.detail) atBat.chooseThrow(base);
             });
             button.classList.add('field-base-button');
+            button.prepend(Object.assign(document.createElement('span'), { className: 'throw-label' }));
+            button.append(document.createElement('small'));
+            chooseThrowLabel(button, race, recommended === base, label);
             button.disabled = !atBat.canThrowTo(base);
             let pressedAt;
             let alreadySelected;
@@ -1303,7 +1472,7 @@
       fieldThrow: '1–4 베이스 선택 · Space 송구',
       fieldRun: '1–4 주자 선택',
       pickoff: 'Space 귀루',
-      broadcastCut: atBat.liveBall ? (context.attack ? '1–3/Q 주자 · ←/A 귀루 · →/D 진루' : (context.fieldMode === 'manual' ? '방향키·WASD 야수 · ' : '') + '1–4 송구 · C 컷오프') +
+      broadcastCut: atBat.liveBall ? (context.attack ? 'Q·1–3 주자 · ←→ 이동 · Shift+←→ 전체' : (context.fieldMode === 'manual' ? '방향키·WASD 야수 · ' : '') + '1–4 송구 · C 컷오프') +
         ' · [ ] ' + settings.liveSpeed + '배 · Space 건너뛰기' : 'Space 건너뛰기',
       replay: 'Space 건너뛰기',
       celebration: 'Space 진행'
@@ -1324,6 +1493,7 @@
       $('mode-event-hud').textContent = (Rules.battingSide(game) + 1) + 'P 스윙 준비';
     }
     updateFieldControls(atBat);
+    updateLiveControls(atBat, true);
     showGameKeys(atBat);
     $('bunt').hidden = !context.attack || !['batReady', 'release', 'flight'].includes(phase) || modeGame?.type === 'derby';
     $('bunt').disabled = atBat.pitchBunt;
@@ -1726,6 +1896,7 @@
   GameFX.asset(data.players?.find(player => player.starter && player.role === 'batter')?.portrait, image => {
     $('mode-career-art').append(image.cloneNode());
   });
+  $('live-skip').onclick = () => stadium.action();
   $('home-button').onclick = () => show('title');
   $('leave-game').onclick = () => {
     if (practice) return leavePractice();
@@ -1838,7 +2009,7 @@
   $('reset-onboarding-tips').onclick = () => {
     GameSave.resetTips();
     seenTips = {};
-    fieldIntroSeen = false;
+    fieldIntroSeen = liveCoachSeen = false;
     quickSkillSeen = false;
     const notice = $('settings-save-notice');
     if (notice) {
@@ -1997,7 +2168,7 @@
       return;
     }
     if (!modeGame?.duel && event.target.closest?.('button:not(#action)') &&
-        (event.code === 'Enter' || event.code === 'Space' && !stadium.liveCut)) return;
+        (event.code === 'Enter' || event.code === 'Space' && (!stadium.liveCut || event.target.closest('#live-controls')))) return;
     if (modeGame?.duel) {
       const player = stadium.context?.attack ? Rules.battingSide(game) : 1 - Rules.battingSide(game);
       const code = localKeys[player][event.code] || (/^Digit[1-5]$/.test(event.code) ? event.code : null);

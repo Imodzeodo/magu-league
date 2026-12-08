@@ -1035,7 +1035,8 @@
 
     startLiveBall() {
       const context = this.context;
-      const timeline = PlaySim.build(this.liveBall);
+      const timeline = PlaySim.build({ ...this.liveBall,
+        options: { ...this.liveBall.options, playbackRate: () => context.liveSpeed } });
       const reduced = Boolean(reducedMotion?.matches);
       this.pointer = null;
       this.held.clear();
@@ -1043,6 +1044,7 @@
       this.liveCut = PlayView.play(this.ctx, timeline, {
         ...context, spec: { resultTitle: '' }, result: this.liveBall.result, reduced,
         playbackRate: () => context.liveSpeed ?? .75, raceBars: () => context.raceBars,
+        scored: from => this.transition?.play.actions.some(action => action.from === from && action.to === 4),
         batArt: FieldView.usesAnimation() ? this.batArt : null,
         pitchArt: FieldView.usesAnimation() ? this.pitchArt : null,
         onCall: result => {
@@ -1129,6 +1131,18 @@
       if (!scene || base < 1 || base > 4) return false;
       if (scene.relay) return base > 1;
       return scene.ball.type === 'grounder' ? Fielding.throwRunner(scene.options.game, base) != null : base === 4;
+    }
+
+    throwPreview(base) {
+      const scene = this.fieldScene;
+      if (!this.canThrowTo(base)) return null;
+      if (scene.relay) {
+        const runner = scene.relayRunner;
+        return runner.target === base ? { from: runner.from, ...Fielding.advanceRace(scene.ball, runner, scene.options) } : null;
+      }
+      const from = scene.ball.type === 'grounder' ? Fielding.throwRunner(scene.options.game, base) : 3;
+      const preview = Fielding.defend(scene.result, scene.ball, scene.selected, scene.catchResult, scene.options, base);
+      return preview.closePlay ? { from, ...preview.closePlay } : null;
     }
 
     chooseThrow(base) {
@@ -1622,7 +1636,13 @@
         if (this.context.attack) {
           if (digit && digit <= 3 || event.code === 'KeyQ') handled = live.select(digit ?? 0);
           const direction = directionFor(event.code)?.[0];
-          if (direction) handled = live.run(direction);
+          if (direction) {
+            const all = Boolean(event.shiftKey && event.code.startsWith('Arrow'));
+            if (live.selected == null && !all) {
+              this.handlers.liveHint?.('Q·1·2·3으로 주자를 고르세요.');
+              handled = true;
+            } else handled = live.run(direction, undefined, all);
+          }
         } else {
           if (digit) handled = live.throwTo(digit);
           if (event.code === 'KeyC') handled = live.cutoff();
@@ -1724,6 +1744,7 @@
           }
           this.elapsed += dt;
           this.liveCut.advance(dt);
+          if (live) this.handlers.liveControls?.(this);
           requestAnimationFrame(this.frame);
           return;
         }

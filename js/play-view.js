@@ -7,6 +7,8 @@
   const chalk = '#f8ecd2';
   const clamp = (n, low, high) => Math.max(low, Math.min(high, n));
   const names = ['홈', '1루', '2루', '3루', '홈'];
+  const runnerNames = ['타자', '1루 주자', '2루 주자', '3루 주자'];
+  const riskColor = race => !race ? '#e5edf9' : race.margin < -.25 ? '#8befac' : race.margin > .25 ? '#ff9b9e' : '#ffe182';
   const map = ({ x, y }) => ({ x: 878 + x * .65, y: 474 - y * .58 });
 
   function project({ x, y }, z = 0) {
@@ -258,7 +260,7 @@
       '타구 ' + Math.round(exitSpeed) + ' km/h · 발사각 ' + angle + '°', 29, 83, 14);
 
     if (landed) {
-      const race = p.races.findLast(r => t >= r.readAt);
+      const race = !p.live && p.races.findLast(r => t >= r.readAt);
       panel(ctx, 777, 15, 167, race ? 79 : 61);
       const distance = p.baseRace || sector + ' ' + Math.round(p.ball.distance) + ' m';
       const location = p.baseRace ? '태그 경합' : p.homeRun ? '담장 너머' : p.wall ? '펜스 맞은 타구' : p.caught ? '뜬공 포구' : '타구 위치';
@@ -302,7 +304,9 @@
       y: clamp(centerY, height / (2 * zoom), height - height / (2 * zoom)), zoom };
   }
 
-  function aimCamera(p, t, shotTime, ball, actors, homeRun) {
+  function aimCamera(p, t, shotTime, ball, actors, homeRun, verdicts) {
+    if (verdicts.length) return frameTarget(verdicts.map(({ event }) => BASES[event.base]), verdicts.length === 1 ? 3.7 : 2.7);
+    if (p.live?.decision) return frameTarget(BASES.slice(1), 2.05);
     if (shotTime < (FieldView.usesSD() && p.live ? .70 : .30)) return { x: width / 2, y: height / 2, zoom: 1 };
     const batter = actors.find(item => item.actor === p.runners[0]).position;
     if (p.live && p.live.selected !== null && t < p.callAt) {
@@ -338,28 +342,37 @@
     return frameTarget([lead?.position || p.pickup], 3.95);
   }
 
-  function liveOverlay(ctx, timeline, options, actors, camera) {
-    const { live, callAt } = timeline;
-    if (!live || live.time >= callAt) return;
+  function liveOverlay(ctx, timeline, options, actors, camera, hasVerdict) {
+    const { live } = timeline;
+    if (!live) return;
     const { x, y, zoom } = camera;
     const toScreen = point => ({ x: (point.x - x) * zoom, y: (point.y - y) * zoom });
     ctx.save();
-    if (options.attack) {
-      for (const { actor, position, runner } of actors) {
-        if (!runner || actor.out || actor.position >= 4) continue;
-        const p = toScreen(project(position));
-        const height = playerHeight(position) * zoom * (FieldView.usesSD() ? SD.fieldScale * SD.highlightScale : 1);
-        const badgeY = p.y - height - 9;
-        const active = live.selected == null || live.selected === actor.from;
-        disk(ctx, { x: p.x, y: badgeY }, 11, 1, active ? '#ffe182' : '#d1dce0');
-        ctx.textAlign = 'center';
-        write(ctx, (actor.from || 'Q') + (position.direction > 0 ? '↑' : position.direction < 0 ? '↓' : ''), p.x, badgeY + 4, 11, '#142236', 900);
+    ctx.textAlign = 'center';
+    for (const { actor, position, runner } of actors) {
+      if (!runner) continue;
+      const selected = options.attack && live.selected === actor.from && live.eligible(actor);
+      const p = toScreen(project(position));
+      const height = playerHeight(position) * zoom * (FieldView.usesSD() ? SD.fieldScale * SD.highlightScale : 1);
+      const badgeY = p.y - height - 12;
+      if (selected) {
+        disk(ctx, { x: p.x, y: p.y + 1 }, 19, .36, '#fff3ac');
+        disk(ctx, { x: p.x, y: p.y + 1 }, 15, .28, '#284659');
+        panel(ctx, p.x - 42, badgeY - 42, 84, 26);
+        write(ctx, runnerNames[actor.from], p.x, badgeY - 23, 17, '#fff3ac', 900);
       }
+      const direction = position.pose === 'run' ? position.direction : 0;
+      const scored = options.scored?.(actor.from);
+      if (!actor.out && !scored && !options.attack && !direction) continue;
+      const color = actor.out ? '#ff9b9e' : scored ? '#ffe182' : riskColor(direction && live.prediction(actor));
+      disk(ctx, { x: p.x, y: badgeY }, 14, 1, '#142236');
+      write(ctx, actor.out ? '×' : scored ? '★' : direction > 0 ? '↑' : direction < 0 ? '↓' : String(actor.from || 'Q'),
+        p.x, badgeY + 7, 22, color, 900);
     }
     const focus = timeline.runners.find(runner => (live.selected == null || runner.from === live.selected) &&
       !runner.out && runner.position < 4 && (runner.goal !== runner.position || runner.retouch));
-    if (focus && options.raceBars?.() !== false) {
-      const race = live.targetRace || live.raceFor(focus);
+    if (focus && !live.decision && !live.outcome && !hasVerdict && options.raceBars?.() !== false) {
+      const race = live.targetRace || live.prediction(focus);
       if (race) {
         const longest = Math.max(.3, race.run, race.arrival);
         ctx.textAlign = 'left';
@@ -382,13 +395,50 @@
     }
     if (!options.attack && live.decision) {
       for (const base of [1, 2, 3, 4]) {
-        const point = map(BASES[base]);
-        disk(ctx, point, 8, 1, '#172b42');
+        const point = toScreen(project(BASES[base]));
+        disk(ctx, point, 19, 1, '#172b42');
         ctx.textAlign = 'center';
-        write(ctx, base, point.x, point.y + 4, 11, '#aff1ff', 850);
+        write(ctx, base === 4 ? '홈' : base, point.x, point.y + 7, 21, '#aff1ff', 850);
       }
     }
     ctx.restore();
+  }
+
+  function drawVerdicts(ctx, verdicts, camera, reduced) {
+    const { x, y, zoom } = camera;
+    const occupied = [];
+    for (const { event, age } of verdicts.slice().reverse()) {
+      const point = project(BASES[event.base]);
+      const bag = { x: (point.x - x) * zoom, y: (point.y - y) * zoom };
+      const badgeX = clamp(bag.x, 145, width - 145);
+      let badgeY = clamp(bag.y - 94, 111, height - 98);
+      const clashes = y => occupied.some(point => Math.abs(point.x - badgeX) < 268 && Math.abs(point.y - y) < 86);
+      if (clashes(badgeY)) badgeY = [badgeY - 90, badgeY + 90, 111, 201, 291, 381].find(y =>
+        y >= 95 && y <= height - 90 && !clashes(y)) ?? badgeY;
+      occupied.push({ x: badgeX, y: badgeY });
+      const color = event.out ? '#ff9b9e' : '#8befac';
+      const gap = event.gap <= .25 ? '간발의 차 ' + event.gap.toFixed(2) + '초' : '';
+      if (FieldView.usesSD() && occupied.length === 1) {
+        const side = badgeX < width / 2 ? 1 : -1;
+        SD.draw(ctx, clamp(badgeX + side * 163, 32, width - 32), clamp(bag.y - 9, 97, height - 20), {
+          role: 'umpire', team: { main: '#526a84', shade: '#35495e', light: '#9eb6cd' },
+          scale: .56, move: event.out ? 'umpireOut' : 'umpireSafe', bounce: false,
+          t: reduced ? 1 : clamp(age / 250, 0, 1), sparkles: false
+        });
+      }
+      ctx.save();
+      ctx.textAlign = 'center';
+      shape(ctx, [{ x: badgeX, y: badgeY + 58 }, bag], color, 3);
+      const pop = reduced ? 1 : 1 + Math.sin(clamp(age / 260, 0, 1) * Math.PI) * .12;
+      ctx.translate(badgeX, badgeY);
+      ctx.scale(pop, pop);
+      if (!reduced && event.out) ctx.rotate(Math.sin(age / 28) * Math.max(0, 1 - age / 280) * .052);
+      panel(ctx, -130, -23, 260, gap ? 95 : 71);
+      write(ctx, names[event.base] + ' · ' + runnerNames[event.from], 0, 1, 23, '#f4f5ff', 800);
+      write(ctx, event.out ? '아웃!' : '세이프!', 0, 42, 43, color, 950);
+      if (gap) write(ctx, gap, 0, 67, 25, '#fff3c8', 850);
+      ctx.restore();
+    }
   }
 
   function play(ctx, timeline, options) {
@@ -403,8 +453,11 @@
     let shotTime = 0;
     let fieldScreen;
     let liveActors;
+    let wasDecision = false;
     let routeStep = 0;
     let mitt = false;
+    let nextVerdict = 0, freeze = 0, summaryAge = 0;
+    let visibleVerdicts = [];
     const duration = () => (clock ? clock.finish : timeline.duration - start) * 1000 / rate();
     const events = clock || timeline.live ? [] : [...(timeline.baseRace ? [] : [[timeline.pickupAt, 'mitt']]),
       ...timeline.route.flatMap(leg => [[leg.release, 'throw'], [leg.end, 'mitt']])]
@@ -417,8 +470,11 @@
       let ballScreen = project(ball, ball.z);
       const actors = p.fielders.map(actor => ({ actor, position: PlaySim.fielderAt(p, actor, t), runner: false }))
         .concat(p.runners.map(actor => ({ actor, position: PlaySim.runnerAt(actor, t), runner: true })));
-      const target = aimCamera(p, t, shotTime + start, ball, actors, clock);
-      const ease = !framed ? 1 : 1 - Math.exp(-dt / (options.reduced ? 85 : 108));
+      const target = aimCamera(p, t, shotTime + start, ball, actors, clock, visibleVerdicts.filter(item => item.age < 480));
+      const deciding = Boolean(p.live?.decision);
+      const ease = !framed || deciding && !wasDecision && !visibleVerdicts.length ? 1 :
+        1 - Math.exp(-dt / (options.reduced ? 85 : 108));
+      wasDecision = deciding;
       for (const key of ['x', 'y', 'zoom']) camera[key] += (target[key] - camera[key]) * ease;
       framed = true;
       const zoom = camera.zoom;
@@ -482,7 +538,7 @@
             point.y < top - 4 || point.y > top + height / zoom + 40) continue;
         const handler = !runner && actor.moves.some(move => move.to === p.pickup);
         const active = runner ? !actor.out && (p.live?.selected === actor.from || p.baseRace && actor.legs.at(-1)?.base === p.target) :
-          handler && t < p.pickupAt || p.live?.fielding === actor.pos && p.live?.decision;
+          handler && t < p.pickupAt || p.live?.holder === actor.pos;
         const lastLeg = runner && actor.legs.at(-1);
         const stands = runner && actor === p.runners[0] && !actor.out && !p.homeRun && lastLeg?.base === 1 &&
           position.pose === 'ready' && t >= p.callAt && t >= lastLeg.at && t - lastLeg.at < .9 &&
@@ -525,9 +581,10 @@
         disk(ctx, ballScreen, 3.9 / zoom, 1, '#fffcef');
       }
       ctx.restore();
-      minimap(ctx, actors, ball, outline);
+      if (!p.live?.decision && !visibleVerdicts.length) minimap(ctx, actors, ball, outline);
       hud(ctx, p, t, ballTime, options);
-      liveOverlay(ctx, p, options, actors, fieldScreen);
+      liveOverlay(ctx, p, options, actors, fieldScreen, Boolean(visibleVerdicts.length));
+      drawVerdicts(ctx, visibleVerdicts, fieldScreen, options.reduced);
     }
     function call() {
       if (called) return;
@@ -547,16 +604,22 @@
       if (!live || !fieldScreen || done) return false;
       const { x, y, zoom } = fieldScreen;
       const screen = p => ({ x: (p.x - x) * zoom, y: (p.y - y) * zoom });
-      const near = (p, radius) => Math.hypot(point.x - p.x, point.y - p.y) < radius;
-      const mini = point.x >= 810 && point.y >= 375 && point.y <= 486;
-      const base = [1, 2, 3, 4].find(base => near(mini ? map(BASES[base]) : screen(project(BASES[base])), mini ? 9 : 20));
+      const hitRadius = clamp(22 * width / ctx.canvas.getBoundingClientRect().width, 25, 58);
+      const mini = !live.decision && !visibleVerdicts.length && point.x >= 810 && point.y >= 375 && point.y <= 486;
+      const targets = [1, 2, 3, 4].map(base => {
+        const p = mini ? map(BASES[base]) : screen(project(BASES[base]));
+        return { base, gap: Math.hypot(point.x - p.x, point.y - p.y) };
+      }).sort((a, b) => a.gap - b.gap);
+      const base = targets[0].gap < (mini ? 12 : hitRadius) ? targets[0].base : null;
       if (options.attack) {
-        const runner = liveActors.find(item => item.runner && !item.actor.out && item.actor.position < 4 && (mini ?
-          near(map(item.position), 7) :
-          near(screen(project(item.position, playerHeight(item.position) * (FieldView.usesSD() ? SD.fieldScale : 1) / 8)), 25) ||
-          near(screen(project(item.position, playerHeight(item.position) / 5)), 23)));
-        if (runner && (live.selected == null || !base)) live.select(runner.actor.from);
-        else if (base) live.run(1, base);
+        const runner = liveActors.filter(item => item.runner && live.eligible(item.actor))
+          .map(item => {
+            const height = playerHeight(item.position) * (FieldView.usesSD() ? SD.fieldScale : 1);
+            const p = mini ? map(item.position) : screen(project(item.position, height / 10));
+            return { actor: item.actor, gap: Math.hypot(point.x - p.x, point.y - p.y) };
+          }).sort((a, b) => a.gap - b.gap)[0];
+        if (base && live.selected != null && (!runner || runner.actor.from === live.selected || runner.gap > 23)) live.run(1, base);
+        else if (runner && runner.gap < (mini ? 11 : hitRadius)) live.select(runner.actor.from);
       } else if (base) live.throwTo(base);
       return true;
     }
@@ -573,16 +636,31 @@
       timeline, click, fieldTarget,
       get duration() { return duration(); },
       get elapsed() { return elapsed; },
+      get visibleVerdicts() { return visibleVerdicts.map(({ event }) => event); },
       advance(dt) {
         if (done) return;
-        const previous = shotTime + start;
-        const slow = !options.reduced && (timeline.live?.decision || timeline.races.some(r =>
-          Math.abs(r.arrival - r.runnerArrival) <= .25 && previous >= r.readAt - .29 && previous <= r.readAt + .13));
         elapsed += dt;
-        shotTime += dt / 1000 * rate() * (slow ? .58 : 1);
+        for (const visible of visibleVerdicts) visible.age += dt;
+        visibleVerdicts = visibleVerdicts.filter(item => item.age < 1050);
+        const hold = Math.min(freeze, dt);
+        freeze -= hold;
+        const previous = shotTime + start;
+        const slow = !timeline.live && !timeline.verdicts && !options.reduced && timeline.races.some(r =>
+          Math.abs(r.arrival - r.runnerArrival) <= .25 && previous >= r.readAt - .29 && previous <= r.readAt + .13);
+        shotTime += (dt - hold) / 1000 * rate() * (slow ? .58 : 1);
         const t = clock ? clock.toTimeline(shotTime) : shotTime + start;
-        timeline.live?.advance(t);
-        if (timeline.live) {
+        const { live } = timeline;
+        live?.advance(t, options.reduced ? undefined : nextVerdict);
+        const verdicts = live?.verdicts ?? timeline.verdicts ?? [];
+        while (nextVerdict < verdicts.length && verdicts[nextVerdict].at <= t) {
+          const event = verdicts[nextVerdict++];
+          if (event.base == null) continue;
+          visibleVerdicts.push({ event, age: 0 });
+          if (!options.reduced) freeze = 490;
+        }
+        // Stop on the simulation tick that produced the call.
+        if (live && !live.outcome && freeze) shotTime = live.time - start;
+        if (live) {
           if (!mitt && t >= timeline.pickupAt) {
             root.GameAudio.play('mitt');
             mitt = true;
@@ -593,13 +671,16 @@
           }
         }
         if (t >= timeline.callAt) call();
-        frame(t, shotTime, dt);
+        if (called) summaryAge += dt;
+        const renderTime = timeline.live && !timeline.live.outcome ? timeline.live.time : t;
+        frame(renderTime, shotTime, dt);
         if (clock && !step && shotTime >= clock.flight) {
           root.GameAudio.play('crowd');
           step++;
         }
         while (step < events.length && t >= events[step][0]) root.GameAudio.play(events[step++][1]);
-        if (clock ? shotTime >= clock.finish : t >= timeline.duration) finish(false);
+        if (clock ? shotTime >= clock.finish :
+          t >= timeline.duration && !visibleVerdicts.length && (!timeline.live || summaryAge >= 1400)) finish(false);
       },
       skip() {
         timeline.live?.finish();

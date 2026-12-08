@@ -17,6 +17,7 @@
   <link rel="stylesheet" href="css/daily.css">
   <link rel="stylesheet" href="css/broadcast-intro.css">
   <link rel="stylesheet" href="css/help.css">
+  <link rel="stylesheet" href="css/field-control.css">
   <script defer src="data/teams.js"></script>
   <script defer src="data/stadiums.js"></script>
   <script defer src="data/players.js"></script>
@@ -235,6 +236,15 @@
           <p id="broadcast" class="broadcast" role="status"></p>
         </div>
         <aside class="controls" aria-label="타석 조작">
+          <section id="live-controls" class="live-controls" aria-label="인플레이 조작" hidden>
+            <div class="live-heading">
+              <p id="live-status"></p>
+              <button class="button subtle" id="live-skip" type="button">건너뛰기</button>
+            </div>
+            <div id="live-actions"></div>
+            <div id="live-summary" role="status" hidden></div>
+            <span id="live-call" class="visually-hidden" role="status"></span>
+          </section>
           <div class="matchup">
             <div class="player-strip" id="batter-card">
               <canvas class="portrait" width="88" height="88" aria-hidden="true"></canvas>
@@ -497,7 +507,7 @@
             <tbody>
               <tr><th scope="row">타격</th><td><kbd>Space</kbd> 또는 화면 탭으로 스윙. 조준 모드는 방향키·<kbd>WASD</kbd>로 타격 원 이동. <kbd>B</kbd> 번트, <kbd>E</kbd> 특수타법</td></tr>
               <tr><th scope="row">투구</th><td><kbd>1</kbd>–<kbd>5</kbd> 구종, 방향키·<kbd>WASD</kbd> 조준, <kbd>Shift</kbd>+방향키 미세 조준, <kbd>Space</kbd> 투구, <kbd>Shift</kbd>+<kbd>Space</kbd> 전력, <kbd>E</kbd> 마구</td></tr>
-              <tr><th scope="row">주루</th><td><kbd>1</kbd>–<kbd>3</kbd> 주자, <kbd>Q</kbd> 타자 주자, <kbd>→</kbd>/<kbd>D</kbd> 진루, <kbd>←</kbd>/<kbd>A</kbd> 귀루. 이동 중 같은 키로 멈춥니다.</td></tr>
+              <tr><th scope="row">주루</th><td><kbd>1</kbd>–<kbd>3</kbd> 주자, <kbd>Q</kbd> 타자 주자, <kbd>→</kbd>/<kbd>D</kbd> 진루, <kbd>←</kbd>/<kbd>A</kbd> 귀루. 이동 중 같은 키로 멈춥니다. <kbd>Shift</kbd>+<kbd>←</kbd>/<kbd>→</kbd>는 전체 주자를 움직입니다.</td></tr>
               <tr><th scope="row">도루</th><td>투구 전 <kbd>1</kbd>–<kbd>3</kbd> 주자 선택, <kbd>L</kbd>/<kbd>K</kbd> 리드 조절, <kbd>S</kbd> 도루, <kbd>Shift</kbd>+<kbd>S</kbd> 더블 스틸. 조준 모드에서 주자가 있을 때 아래 조준은 <kbd>↓</kbd>로 합니다.</td></tr>
               <tr><th scope="row">수비</th><td>직접 수비에서 방향키·<kbd>WASD</kbd> 또는 드래그로 야수 이동. 포구 뒤 <kbd>1</kbd>–<kbd>4</kbd> 송구(4는 홈), <kbd>C</kbd> 컷오프. 투구 전 <kbd>P</kbd> 뒤 <kbd>1</kbd>–<kbd>3</kbd> 견제, <kbd>O</kbd> 피치아웃</td></tr>
               <tr><th scope="row">공통</th><td><kbd>Enter</kbd> 진행·확인, <kbd>Space</kbd> 중계 건너뛰기, <kbd>Esc</kbd> 일시정지, <kbd>F1</kbd>/<kbd>?</kbd> 도움말, <kbd>[</kbd>/<kbd>]</kbd> 플레이 속도 전환</td></tr>
@@ -506,7 +516,7 @@
         </article>
         <article class="help-card help-card-wide">
           <h3>마우스·터치</h3>
-          <p>간단 타격은 공의 링이 작아질 때 클릭하거나 탭합니다. 조준 타격에서는 공이 도착할 지점을 겨냥합니다. 구종을 고르고 코스를 탭하면 바로 투구합니다. 타구 뒤 주자와 베이스를 차례로 누르면 해당 주자를 보낼 수 있습니다. 수비 시 포구 후 베이스를 누르면 송구합니다.</p>
+          <p>간단 타격은 공의 링이 작아질 때 클릭하거나 탭합니다. 조준 타격에서는 공이 도착할 지점을 겨냥합니다. 구종을 고르고 코스를 탭하면 바로 투구합니다. 타구 뒤 주자마다 귀루·멈춤·진루 버튼을 누를 수 있습니다. ↺는 해당 주자를 자동으로 돌립니다. 수비에서는 포구 뒤 송구 버튼이나 필드의 베이스를 누르세요. ★가 추천 송구이며, 입력이 없으면 자동으로 판단합니다.</p>
         </article>
         <article class="help-card help-card-wide">
           <h3>마구 · 특수타법 발동</h3>

@@ -351,6 +351,8 @@
     loadDerby: () => readObject('derby:best'),
     saveDerby: value => write('derby:best', value),
     openSlot, normalizeSlot, saveProgress, deleteSlot, recoverSlot, downloadSlot, notify, messages,
+    loadLiveCoach: () => read('live:coach') === true,
+    saveLiveCoach: () => write('live:coach', true),
     loadFieldIntro: () => read('field:intro') === true,
     saveFieldIntro: () => write('field:intro', true),
     loadQuickSkillIntro: () => read('quick:skill-intro') === true,
@@ -425,6 +427,7 @@
     loadTips: () => readObject('onboarding:tips'),
     markTip: id => write('onboarding:tips', { ...readObject('onboarding:tips'), [id]: true }),
     resetTips: () => {
+      write('live:coach', false);
       write('onboarding:tips', {});
       write('field:intro', false);
       write('quick:skill-intro', false);

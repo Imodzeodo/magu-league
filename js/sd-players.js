@@ -135,6 +135,10 @@
     duration[name] = .65;
   }
 
+  const signal = (right, up, left, down) => [...set.slice(0, 12), right, up, left, down];
+  poses.umpireSafe = [signal(11, -50, -11, -50), signal(41, -55, -41, -55)];
+  poses.umpireOut = [set, signal(33, -88, -18, -36), signal(32, -66, -18, -36)];
+
   function batRig(move, row, offset = P(0, 0), contact = null, chest = 0) {
     const grip = P(row[12] + offset[0], row[13] + offset[1]);
     let angle = row[14] * Math.PI / 180;

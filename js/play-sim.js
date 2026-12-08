@@ -208,6 +208,7 @@
       runner.position = runner.from + (options.stealLeads?.[runner.from] ?? 0);
       runner.touched = runner.from;
       runner.goal = safe?.to ?? (force && !caught ? runner.from + 1 : runner.from);
+      runner.planned = runner.goal;
       runner.legs = [];
       runner.start = runner.from ? .08 : .13;
     }
@@ -218,27 +219,40 @@
     let holder;
     let flight;
     let waitingTag;
-    let decisionAt = pickupAt + .62;
-    let decisionUntil = pickupAt + .26;
+    const decisionWindow = () => attack ? .62 : clamp((options.playbackRate?.() ?? options.liveSpeed ?? .75) * 1.35, .45, 2.1);
+    let decisionAt;
     let throwCount = 0;
-    let requested;
-    let useCutoff = false;
     let selectedFrom = null;
     let steering;
     let outcome;
+    const verdicts = [];
     timeline.live = { get time() { return time; }, get outcome() { return outcome; },
-      get selected() { return selectedFrom; }, get decision() { return time < decisionUntil && time >= pickupAt; },
-      get cutoff() { return useCutoff; }, fielding: handler.pos, advance, finish, select, run, throwTo, cutoff, raceFor,
+      get selected() { return selectedFrom; },
+      get decision() { return !attack && Boolean(holder) && !outcome; },
+      get holder() { return holder?.fielder.pos; },
+      get defense() {
+        const suggestions = throwChoices();
+        const available = Boolean(holder) && !outcome && throwCount < 6;
+        const recommended = available ? recommendation(suggestions)?.base : undefined;
+        const relayBase = available ? cutoffBase(recommended) : undefined;
+        const relayRunner = suggestions.find(race => race.base === relayBase)?.runner;
+        return { holder: holder?.fielder.pos, inFlight: Boolean(flight), target: flight?.base,
+          available, recommended, relayBase, relayRace: relayRunner && prediction(relayRunner, relayBase, true),
+          choices: [1, 2, 3, 4].map(base => suggestions.find(race => race.base === base)),
+          left: Math.max(0, (decisionAt ?? time) - time) };
+      },
+      verdicts, command, restoreAuto, prediction, eligible,
+      fielding: handler.pos, advance, finish, select, run, throwTo, cutoff, raceFor,
       get targetRace() { return flight ? choices().find(race => race.base === flight.base) : null; },
       steer(vector) { steering = !attack && options.fieldMode === 'manual' ? vector : null; } };
     return timeline;
 
     function eligible(runner) {
-      return !runner.out && runner.position < 4 && (!runnerId || runner.id === runnerId);
+      return !outcome && !runner.out && runner.position < 4 && (!runnerId || runner.id === runnerId);
     }
 
     function select(from) {
-      if (from == null || selectedFrom === from) {
+      if (from == null) {
         selectedFrom = null;
         return true;
       }
@@ -247,40 +261,59 @@
       return true;
     }
 
-    function sendRunner(runner, direction, base) {
+    function sendRunner(runner, direction, base, toggle) {
       const desired = direction > 0 ? Math.floor(runner.position + .001) + 1 : Math.ceil(runner.position - .001) - 1;
       const lower = runner.from === 0 ? 1 : runner.from;
       const goal = clamp(base ?? desired, lower, 4);
-      const stop = base == null && runner.lastDirection === direction && runner.goal === goal && !onBag(runner.position);
+      const stop = toggle && base == null && runner.lastDirection === direction && runner.goal === goal && !onBag(runner.position);
       runner.manual = true;
       runner.lastDirection = direction;
       runner.waiting = stop;
       runner.goal = stop ? runner.position : goal;
     }
 
-    function run(direction, base) {
-      if (!attack || outcome) return false;
-      for (const runner of runners) {
-        if (eligible(runner) && (selectedFrom == null || runner.from === selectedFrom)) sendRunner(runner, direction, base);
+    function command(from, direction, base, toggle = false) {
+      const runner = runners.find(runner => runner.from === from);
+      if (!attack || !runner || !eligible(runner)) return false;
+      selectedFrom = from;
+      if (direction) sendRunner(runner, direction, base, toggle);
+      else {
+        runner.manual = runner.waiting = true;
+        runner.lastDirection = 0;
+        runner.goal = runner.position;
       }
       return true;
     }
 
-    function throwTo(base) {
-      if (attack || outcome || !holder || flight || base < 1 || base > 4) return false;
-      requested = base;
-      decisionAt = time + .02;
+    function run(direction, base, all = false) {
+      if (!attack || outcome) return false;
+      if (!all) return command(selectedFrom, direction, base, true);
+      for (const runner of runners.filter(eligible)) sendRunner(runner, direction, base, true);
       return true;
+    }
+
+    function restoreAuto(from) {
+      const runner = runners.find(runner => runner.from === from);
+      if (!attack || !runner || !eligible(runner)) return false;
+      runner.manual = runner.waiting = false;
+      runner.lastDirection = 0;
+      runner.goal = runner.touched;
+      updateAuto(runner);
+      return true;
+    }
+
+    function throwTo(base, relay = false) {
+      if (attack || outcome || !holder || flight || throwCount >= 6 || !Number.isInteger(base) || base < 1 || base > 4) return false;
+      send(base, relay || distance(holder.point, BASES[base]) > 59);
+      return true;
+    }
+
+    function cutoffBase(base) {
+      return base ?? (holder && distance(holder.point, BASES[2]) > 12 ? 2 : 1);
     }
 
     function cutoff() {
-      if (attack || outcome || flight) return false;
-      useCutoff = !useCutoff;
-      if (holder && useCutoff) {
-        requested = choices()[0]?.base ?? (distance(holder.point, BASES[2]) > 12 ? 2 : 1);
-        decisionAt = time + .02;
-      }
-      return true;
+      return throwTo(cutoffBase(recommendation()?.base), true);
     }
 
     function forceOn(runner) {
@@ -310,6 +343,75 @@
       }).filter(Boolean).sort((a, b) => b.margin - a.margin);
     }
 
+    function receiverFor(from, base) {
+      return byPosition[receivers[base] === from.fielder.pos ? (base === 2 ? 'SS' : 'P') : receivers[base]];
+    }
+
+    function cutoffFor(from, receiver) {
+      const cutoff = byPosition[from.point.x >= 0 && receiver.pos !== '2B' ? '2B' : 'SS'];
+      return cutoff !== from.fielder && cutoff !== receiver ? cutoff : null;
+    }
+
+    function projectedThrow(base, relayRequested) {
+      const from = holder ?? { point: pickup, fielder: handler };
+      const receiver = receiverFor(from, base);
+      const target = BASES[base];
+      const start = flight ? flight.leg.end : Math.max(time, pickupAt);
+      const cutoff = relayRequested || distance(from.point, target) > 59 ? cutoffFor(from, receiver) : null;
+      const middle = cutoff && lerp(from.point, target, .56);
+      const relay = cutoff ? Math.max(Fielding.throwTime(from.point, middle, from.fielder.arm),
+        distance(fielderAt(timeline, cutoff, start), middle) / cutoff.speed) : 0;
+      const throwTime = middle ? Fielding.throwTime(middle, target, cutoff.arm) : Fielding.throwTime(from.point, target, from.fielder.arm);
+      const coverTime = distance(fielderAt(timeline, receiver, start + relay), target) / receiver.speed;
+      return start - time + relay + Math.max(throwTime, coverTime);
+    }
+
+    function prediction(runner, base = runner.retouch ? runner.from : runner.goal, relay = false) {
+      if (!Number.isInteger(base) || base < 1 || base > 4 || runner.out) return null;
+      const run = Math.abs(base - runner.position) * BASE_DISTANCE / runner.speed +
+        Math.max(0, runner.start - time, caught && runner.from && !runner.manual ? pickupAt - time : 0);
+      let arrival = projectedThrow(base, relay);
+      if (flight?.base === base && !flight.relay) arrival = Math.max(0, flight.leg.end - time);
+      if (waitingTag?.base === base) arrival = 0;
+      return { runner, base, run, arrival, margin: run - arrival };
+    }
+
+    function throwChoices() {
+      if (!holder) return [];
+      const choicesByTime = choices().map(choice => ({ ...choice, ...prediction(choice.runner, choice.base) }));
+      return choicesByTime.sort((a, b) => b.margin - a.margin);
+    }
+
+    function recommendation(suggestions = throwChoices()) {
+      return suggestions.find(choice => choice.margin > -.55 &&
+        (distance(holder.point, BASES[choice.base]) > .1 || choice.force || choice.appeal));
+    }
+
+    function updateAuto(runner) {
+      if (runner.manual || runner.out || runner.position >= 4 || runner.retouch) return;
+      if (caught && (runner.from === 0 || time < pickupAt || outs >= 3)) return;
+      const next = runner.touched + 1;
+      if (next > 4) return;
+      const force = forceOn(runner);
+      const lead = order[order.indexOf(runner) - 1];
+      const occupied = next < 4 && lead && !lead.out && lead.position >= next && lead.goal <= next;
+      const planned = runner.planned >= next;
+      // The contact model supplies the likely hit length. Reassess optional
+      // legs against the actual pickup, relay and runner's remaining distance.
+      const race = prediction(runner, next);
+      const cushion = planned ? (caught ? .3 : .12) : .75;
+      const underway = runner.goal >= next && runner.position - runner.touched >= .5;
+      const safe = race.margin <= -cushion;
+      const extra = time >= pickupAt && (runner.touched > runner.from || caught && timeline.ball.type === 'fly');
+      runner.goal = force || (!occupied && (underway || (planned || extra) && safe)) ? next : runner.touched;
+    }
+
+    function verdict(runner, base, out, kind, gap) {
+      const event = { from: runner.from, base, out, kind, at: time, gap };
+      verdicts.push(event);
+      return event;
+    }
+
     function cover(fielder, to, now) {
       const from = fielderAt(timeline, fielder, now);
       const end = now + distance(from, to) / fielder.speed;
@@ -327,16 +429,16 @@
       flight = { leg: record, receiver, base, relay };
       holder = null;
       waitingTag = null;
-      decisionUntil = release + .20;
     }
 
     function send(base, relay) {
+      throwCount++;
       const from = holder;
-      const receiver = byPosition[receivers[base] === from.fielder.pos ? (base === 2 ? 'SS' : 'P') : receivers[base]];
+      const receiver = receiverFor(from, base);
       const target = BASES[base];
       if (relay) {
-        const cutoff = byPosition[from.point.x >= 0 && receiver.pos !== '2B' ? '2B' : 'SS'];
-        if (cutoff !== from.fielder && cutoff !== receiver) {
+        const cutoff = cutoffFor(from, receiver);
+        if (cutoff) {
           const middle = lerp(from.point, target, .56);
           leg(from, middle, cutoff, base, receiver);
           return;
@@ -345,11 +447,12 @@
       leg(from, target, receiver, base, null);
     }
 
-    function retire(runner, force = false) {
+    function retire(runner, force = false, base = null, kind = 'catch', gap) {
       runner.out = true;
       runner.force = force;
       runner.outAt = time;
       outs++;
+      verdict(runner, base, true, kind, gap);
     }
 
     function receive() {
@@ -362,21 +465,26 @@
       }
       const target = choices().find(choice => choice.base === base);
       if (target?.force || target?.appeal) {
-        retire(target.runner, target.force);
+        retire(target.runner, target.force, base, target.appeal ? 'appeal' : 'force', target.run);
         races.push({ base, arrival: time, runnerArrival: time + target.run, out: true, readAt: time });
       } else if (target) {
         waitingTag = { runner: target.runner, base, arrival: time };
       } else {
         const safe = runners.find(runner => runner.touched === base && runner.legs.length);
-        if (safe) races.push({ base, arrival: time, runnerArrival: safe.legs.at(-1).at, out: false, readAt: time });
+        if (safe) {
+          const touch = safe.legs.at(-1);
+          races.push({ base, arrival: time, runnerArrival: touch.at, out: false, readAt: time });
+          if (touch.verdict) touch.verdict.gap = time - touch.at;
+        }
       }
-      decisionAt = time + .43;
+      decisionAt = time + (attack ? .43 : decisionWindow());
     }
 
     function moveRunners() {
       let front = 4.1;
       for (const runner of order) {
         if (runner.out || runner.position >= 4) continue;
+        if (tick % 10 === 1) updateAuto(runner);
         const { position, from } = runner;
         let goal = runner.goal;
         if (runner.retouch) goal = from;
@@ -392,7 +500,13 @@
         const nextBag = back ? Math.ceil(runner.position - .000001) : Math.floor(runner.position + .000001);
         if (nextBag !== lastBag) {
           const split = time - (runner.legs.at(-1)?.at ?? runner.start);
-          runner.legs.push({ base: nextBag, at: time, split, peakSpeed: runner.speed, back });
+          const leg = { base: nextBag, at: time, split, peakSpeed: runner.speed, back };
+          if (nextBag > 0 && (!caught || holder || throwCount)) {
+            let gap;
+            if (waitingTag?.runner === runner && waitingTag.base === nextBag) gap = time - waitingTag.arrival;
+            leg.verdict = verdict(runner, nextBag, false, back ? 'return' : nextBag === 4 ? 'home' : 'touch', gap);
+          }
+          runner.legs.push(leg);
           runner.touched = nextBag;
           if (nextBag === 4 && !runner.retouch) runner.scoredAt = time;
         }
@@ -416,6 +530,7 @@
       if (!holder && !flight && !throwCount && time >= pickupAt) {
         handler.manualPoint = null;
         holder = { fielder: handler, point: pickup };
+        decisionAt = time + decisionWindow();
         if (caught) {
           retire(runners[0]);
           for (const runner of runners.slice(1)) {
@@ -426,40 +541,35 @@
             }
           }
         }
+        for (const runner of order) updateAuto(runner);
       }
       if (flight && time >= flight.leg.end) receive();
       if (waitingTag) {
         const { runner, base, arrival } = waitingTag;
         const gap = Math.abs(runner.position - base);
         if (gap <= .13 && !onBag(runner.position)) {
-          retire(runner);
+          retire(runner, false, base, 'tag', gap * BASE_DISTANCE / runner.speed);
           races.push({ base, arrival, runnerArrival: time + gap * BASE_DISTANCE / runner.speed, out: true, readAt: time });
           waitingTag = null;
         } else if (onBag(runner.position) || Math.abs(runner.goal - base) > .01) waitingTag = null;
       }
       if (outs >= 3) return finalize();
-      if (holder && !waitingTag && time >= decisionAt && throwCount < 6) {
-        const candidate = choices().find(choice => choice.margin > -.55 &&
-          (distance(holder.point, BASES[choice.base]) > .1 || choice.force || choice.appeal));
-        const base = requested ?? candidate?.base;
-        if (base) {
-          const relay = useCutoff || distance(holder.point, BASES[base]) > 59;
-          requested = undefined;
-          useCutoff = false;
-          throwCount++;
-          send(base, relay);
-        }
+      if (holder && !waitingTag && throwCount < 6 && time >= decisionAt) {
+        const next = recommendation();
+        if (next) send(next.base, distance(holder.point, BASES[next.base]) > 59);
       }
       const active = runners.some(runner => !runner.out && runner.position < 4 &&
         (runner.waiting || Math.abs(runner.position - (runner.retouch ? runner.from : runner.goal)) > .000001));
-      if (!flight && holder && time >= pickupAt + 1.15 && (!active || time >= 24)) finalize();
+      const deciding = throwCount === 0 && time < decisionAt && !attack;
+      if (!flight && holder && !deciding && time >= pickupAt + 1.15 && (!active || time >= 24)) finalize();
     }
 
-    function advance(until) {
+    function advance(until, pauseAfterVerdict = Infinity) {
       const end = Math.min(2600, Math.floor(until / TICK + .000001));
       while (tick < end && !outcome) {
         time = ++tick * TICK;
         step();
+        if (verdicts.length > pauseAfterVerdict && verdicts.slice(pauseAfterVerdict).some(event => event.base != null)) break;
       }
     }
 
@@ -537,7 +647,8 @@
     return { baseRace: pickoff ? '견제' : '도루', kind: thrownAt.kind, target, duration: callAt + .62, callAt,
       ball: { distance: 0, spray: 0 }, landing: BASES[target], landingZ: 0, pickup: source,
       landAt: 0, air: 0, pickupAt: 0, height: 0, exitAngle: 0,
-      fielders, runners, route, races: [{ base: target, arrival: end, runnerArrival: arrival, readAt: callAt, out }]
+      fielders, runners, route, races: [{ base: target, arrival: end, runnerArrival: arrival, readAt: callAt, out }],
+      verdicts: [{ from: thrownAt.from, base: target, out, kind: pickoff ? 'return' : 'steal', at: callAt, gap: Math.abs(margin) }]
     };
   }
 
