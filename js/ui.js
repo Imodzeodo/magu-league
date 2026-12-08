@@ -1115,7 +1115,8 @@
 
   function updateCountdown(atBat) {
     const display = $('pitch-countdown');
-    display.hidden = atBat.phase !== 'batReady' || !atBat.context.autoDelivery || Boolean(atBat.fx.cutin);
+    // 12-08 사용자 요청: 투구까지 남은 시간은 보여주지 않는다(버튼 위치가 흔들림).
+    display.hidden = true;
     if (display.hidden) return;
     const text = (Math.ceil(atBat.deliveryRemaining() / atBat.context.speed / 100) / 10).toFixed(1) + '초';
     if (display.firstElementChild.textContent !== text) display.firstElementChild.textContent = text;
@@ -1495,8 +1496,9 @@
     updateFieldControls(atBat);
     updateLiveControls(atBat, true);
     showGameKeys(atBat);
-    $('bunt').hidden = !context.attack || !['batReady', 'release', 'flight'].includes(phase) || modeGame?.type === 'derby';
-    $('bunt').disabled = atBat.pitchBunt;
+    // 번트 칸은 공격 중 계속 자리를 지켜 스윙 버튼 크기·위치가 바뀌지 않게 한다.
+    $('bunt').hidden = !context.attack || modeGame?.type === 'derby';
+    $('bunt').disabled = atBat.pitchBunt || !['batReady', 'release', 'flight'].includes(phase);
     if (modeGame?.type === 'challenge') renderTactics(atBat);
     $('game').dataset.phase = phase;
     if (phase === 'broadcastCut') $('game').dataset.cutCalled = String(atBat.revealed);
@@ -1530,8 +1532,8 @@
     updateCountdown(atBat);
     const action = $('action');
     const secondary = phase === 'batReady' && context.autoDelivery;
-    action.textContent = secondary ? '바로 투구' : actions[phase] || '';
-    action.classList.toggle('early-pitch', secondary);
+    action.textContent = secondary ? (context.attack ? '스윙' : '바로 투구') : actions[phase] || '';
+    action.classList.toggle('early-pitch', false);
     $('action').disabled = !start && !['broadcastCut', 'replay', 'celebration'].includes(phase) && !(phase === 'flight' && attack);
     const note = $('pitch-info');
     note.hidden = attack || !['choose', 'release', 'impact'].includes(phase);

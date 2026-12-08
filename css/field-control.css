@@ -201,3 +201,21 @@ body[data-screen="game"]:has(#game[data-live-control="true"]) #achievement-notic
   background: #ffedbd;
   color: #25374d;
 }
+
+/* 12-08 스윙 버튼 고정: 단계가 바뀌어도 크기·위치가 그대로여야 연타·탭이 편하다. */
+#game .plate-action { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; align-items: stretch; }
+#game .plate-action:has(#bunt:not([hidden])) { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+#game .plate-action #pitch-countdown { display: none; }
+#game .plate-action #action,
+#game .plate-action #action.early-pitch,
+#game .plate-action #action:disabled {
+  width: 100%; min-width: 0; height: 46px; min-height: 46px; margin: 0;
+  padding: 0 8px; font-size: 1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+#game .plate-action #action:disabled { opacity: .55; }
+#game .plate-action #bunt { width: 100%; min-width: 0; height: 46px; min-height: 46px; margin: 0; padding: 0 4px; white-space: nowrap; font-size: .9rem; }
+#game .plate-action #bunt:disabled { opacity: .45; }
+@media (pointer: coarse), (hover: none) {
+  #game .plate-action #action, #game .plate-action #action.early-pitch, #game .plate-action #action:disabled,
+  #game .plate-action #bunt { height: 52px; min-height: 52px; }
+}
