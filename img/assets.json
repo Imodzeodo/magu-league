@@ -1,0 +1,584 @@
+{
+  "img/title/logo.png": {
+    "w": 894,
+    "h": 648,
+    "alpha": true,
+    "desc": "게임 타이틀 로고 「마구 리그」 한글 로고 + 불꽃 야구공 (Gemini 생성, 투명 배경)"
+  },
+  "img/title/bg.png": {
+    "w": 1920,
+    "h": 1080,
+    "alpha": false,
+    "desc": "타이틀 키아트 1920x1080 야간 야구장 투수·타자 실루엣 대결 (Gemini 생성)"
+  },
+  "img/stadium/batter-view.png": {
+    "w": 1920,
+    "h": 1080,
+    "alpha": false,
+    "desc": "포수 뒤 시점 야간 경기장 배경 1920x1080, 선수 없음, 글자 없는 전광판 (Gemini 생성)"
+  },
+  "img/stadium/field-top.png": {
+    "w": 1024,
+    "h": 1024,
+    "alpha": true,
+    "desc": "위에서 내려다본 야구장 다이아몬드 1024x1024 (Gemini 생성, 외곽 투명)"
+  },
+  "img/teams/flame.png": {
+    "w": 512,
+    "h": 512,
+    "alpha": true,
+    "desc": "불꽃 피닉스 엠블럼 — 빨강·노랑 불사조 (Gemini 생성, 투명 배경)"
+  },
+  "img/teams/wave.png": {
+    "w": 512,
+    "h": 512,
+    "alpha": true,
+    "desc": "파도 샤크스 엠블럼 — 파랑·하늘 상어와 파도 (Gemini 생성, 투명 배경)"
+  },
+  "img/teams/thunder.png": {
+    "w": 512,
+    "h": 512,
+    "alpha": true,
+    "desc": "번개 호크스 엠블럼 — 노랑·검정 매와 번개 (Gemini 생성, 투명 배경)"
+  },
+  "img/teams/forest.png": {
+    "w": 512,
+    "h": 512,
+    "alpha": true,
+    "desc": "숲속 그리즐리즈 엠블럼 — 초록·갈색 곰과 숲 (Gemini 생성, 투명 배경)"
+  },
+  "img/teams/star.png": {
+    "w": 512,
+    "h": 512,
+    "alpha": true,
+    "desc": "별빛 유니콘스 엠블럼 — 보라·분홍 유니콘과 별빛 (Gemini 생성, 투명 배경)"
+  },
+  "img/teams/iron.png": {
+    "w": 512,
+    "h": 512,
+    "alpha": true,
+    "desc": "강철 골렘즈 엠블럼 — 회색·주황 강철 골렘 (Gemini 생성, 투명 배경)"
+  },
+  "img/teams/knight.png": {
+    "w": 512,
+    "h": 512,
+    "alpha": true,
+    "desc": "서울 나이츠 엠블럼 — 남색·흰색 기사 투구 (Gemini 생성, 투명 배경)"
+  },
+  "img/teams/wolf.png": {
+    "w": 512,
+    "h": 512,
+    "alpha": true,
+    "desc": "서울 울브스 엠블럼 — 자주·은색 늑대 (Gemini 생성, 투명 배경)"
+  },
+  "img/teams/gull.png": {
+    "w": 512,
+    "h": 512,
+    "alpha": true,
+    "desc": "인천 시걸스 엠블럼 — 청록·흰색 갈매기 (Gemini 생성, 투명 배경)"
+  },
+  "img/teams/rocket.png": {
+    "w": 512,
+    "h": 512,
+    "alpha": true,
+    "desc": "수원 로켓츠 엠블럼 — 검정·빨강 로켓 (Gemini 생성, 투명 배경)"
+  },
+  "img/portraits/s1.png": {
+    "w": 512,
+    "h": 512,
+    "alpha": true,
+    "desc": "육성 시작 캐릭터 s1 — 열혈 파워 타자 (Gemini 생성, 투명 배경)"
+  },
+  "img/portraits/s2.png": {
+    "w": 512,
+    "h": 512,
+    "alpha": true,
+    "desc": "육성 시작 캐릭터 s2 — 쿨한 천재 교타자 (Gemini 생성, 투명 배경)"
+  },
+  "img/portraits/s3.png": {
+    "w": 512,
+    "h": 512,
+    "alpha": true,
+    "desc": "육성 시작 캐릭터 s3 — 발 빠른 장난꾸러기 타자 (Gemini 생성, 투명 배경)"
+  },
+  "img/portraits/s4.png": {
+    "w": 512,
+    "h": 512,
+    "alpha": true,
+    "desc": "육성 시작 캐릭터 s4 — 강속구 에이스 투수 (Gemini 생성, 투명 배경)"
+  },
+  "img/portraits/s5.png": {
+    "w": 512,
+    "h": 512,
+    "alpha": true,
+    "desc": "육성 시작 캐릭터 s5 — 침착한 변화구 장인 투수 (Gemini 생성, 투명 배경)"
+  },
+  "img/portraits/s6.png": {
+    "w": 512,
+    "h": 512,
+    "alpha": true,
+    "desc": "육성 시작 캐릭터 s6 — 신비로운 너클볼 투수 (Gemini 생성, 투명 배경)"
+  },
+  "img/portraits/g01.png": {
+    "w": 512,
+    "h": 512,
+    "alpha": true,
+    "desc": "일반 선수 g01 — 무채색 유니폼 루키 타자 (SVG 대체 렌더링, 투명 배경)"
+  },
+  "img/portraits/g02.png": {
+    "w": 512,
+    "h": 512,
+    "alpha": true,
+    "desc": "일반 선수 g02 — 무채색 유니폼 베테랑 강타자 (SVG 대체 렌더링, 투명 배경)"
+  },
+  "img/portraits/g03.png": {
+    "w": 512,
+    "h": 512,
+    "alpha": true,
+    "desc": "일반 선수 g03 — 무채색 유니폼 포니테일 내야수 (SVG 대체 렌더링, 투명 배경)"
+  },
+  "img/portraits/g04.png": {
+    "w": 512,
+    "h": 512,
+    "alpha": true,
+    "desc": "일반 선수 g04 — 무채색 유니폼 쿨한 투수 (SVG 대체 렌더링, 투명 배경)"
+  },
+  "img/portraits/g05.png": {
+    "w": 512,
+    "h": 512,
+    "alpha": true,
+    "desc": "일반 선수 g05 — 무채색 유니폼 쾌활한 포수형 (SVG 대체 렌더링, 투명 배경)"
+  },
+  "img/portraits/g06.png": {
+    "w": 512,
+    "h": 512,
+    "alpha": true,
+    "desc": "일반 선수 g06 — 무채색 유니폼 단발 외야수 (SVG 대체 렌더링, 투명 배경)"
+  },
+  "img/portraits/g07.png": {
+    "w": 512,
+    "h": 512,
+    "alpha": true,
+    "desc": "일반 선수 g07 — 무채색 유니폼 주근깨 열정 선수 (SVG 대체 렌더링, 투명 배경)"
+  },
+  "img/portraits/g08.png": {
+    "w": 512,
+    "h": 512,
+    "alpha": true,
+    "desc": "일반 선수 g08 — 무채색 유니폼 안경 베테랑 투수 (SVG 대체 렌더링, 투명 배경)"
+  },
+  "img/portraits/g09.png": {
+    "w": 512,
+    "h": 512,
+    "alpha": true,
+    "desc": "일반 선수 g09 — 무채색 유니폼 드레드락 슬러거 (SVG 대체 렌더링, 투명 배경)"
+  },
+  "img/portraits/g10.png": {
+    "w": 512,
+    "h": 512,
+    "alpha": true,
+    "desc": "일반 선수 g10 — 무채색 유니폼 헤어밴드 선수 (SVG 대체 렌더링, 투명 배경)"
+  },
+  "img/portraits/g11.png": {
+    "w": 512,
+    "h": 512,
+    "alpha": true,
+    "desc": "일반 선수 g11 — 무채색 유니폼 투지 넘치는 모자 선수 (SVG 대체 렌더링, 투명 배경)"
+  },
+  "img/portraits/g12.png": {
+    "w": 512,
+    "h": 512,
+    "alpha": true,
+    "desc": "일반 선수 g12 — 무채색 유니폼 여유로운 금발 선수 (SVG 대체 렌더링, 투명 배경)"
+  },
+  "img/sprites/batter_ready.png": {
+    "w": 600,
+    "h": 800,
+    "alpha": true,
+    "desc": "우타자 전신 스프라이트 — 등 뒤 대각선 타석 준비 자세 (Gemini 생성, 투명 배경)"
+  },
+  "img/sprites/batter_swing.png": {
+    "w": 600,
+    "h": 800,
+    "alpha": true,
+    "desc": "우타자 전신 스프라이트 — 등 뒤 대각선 스윙 직후 (SVG 대체 렌더링, 투명 배경)"
+  },
+  "img/sprites/pitcher_set.png": {
+    "w": 600,
+    "h": 800,
+    "alpha": true,
+    "desc": "투수 전신 스프라이트 — 정면 세트 자세 (Gemini 생성, 투명 배경)"
+  },
+  "img/sprites/pitcher_throw.png": {
+    "w": 600,
+    "h": 800,
+    "alpha": true,
+    "desc": "투수 전신 스프라이트 — 정면 투구 릴리스 순간 (Gemini 생성, 투명 배경)"
+  },
+  "img/skills/fx-ghost.png": {
+    "w": 256,
+    "h": 256,
+    "alpha": true,
+    "desc": "마구 배지 — 유령 포크 (SVG 대체 렌더링, 투명 배경)"
+  },
+  "img/skills/fx-clone.png": {
+    "w": 256,
+    "h": 256,
+    "alpha": true,
+    "desc": "마구 배지 — 분신구 (SVG 대체 렌더링, 투명 배경)"
+  },
+  "img/skills/fx-lightning.png": {
+    "w": 256,
+    "h": 256,
+    "alpha": true,
+    "desc": "마구 배지 — 번개 직구 (SVG 대체 렌더링, 투명 배경)"
+  },
+  "img/skills/fx-butterfly.png": {
+    "w": 256,
+    "h": 256,
+    "alpha": true,
+    "desc": "마구 배지 — 나비 너클 (SVG 대체 렌더링, 투명 배경)"
+  },
+  "img/skills/fx-gravity.png": {
+    "w": 256,
+    "h": 256,
+    "alpha": true,
+    "desc": "마구 배지 — 중력 커브 (SVG 대체 렌더링, 투명 배경)"
+  },
+  "img/skills/fx-reverse.png": {
+    "w": 256,
+    "h": 256,
+    "alpha": true,
+    "desc": "마구 배지 — 역회전 슬라이더 (SVG 대체 렌더링, 투명 배경)"
+  },
+  "img/skills/fx-hawkeye.png": {
+    "w": 256,
+    "h": 256,
+    "alpha": true,
+    "desc": "특수타법 배지 — 매의 눈 (SVG 대체 렌더링, 투명 배경)"
+  },
+  "img/skills/fx-giant.png": {
+    "w": 256,
+    "h": 256,
+    "alpha": true,
+    "desc": "특수타법 배지 — 거인 스윙 (SVG 대체 렌더링, 투명 배경)"
+  },
+  "img/skills/fx-blaze.png": {
+    "w": 256,
+    "h": 256,
+    "alpha": true,
+    "desc": "특수타법 배지 — 불꽃 장타 (SVG 대체 렌더링, 투명 배경)"
+  },
+  "img/skills/fx-bolt.png": {
+    "w": 256,
+    "h": 256,
+    "alpha": true,
+    "desc": "특수타법 배지 — 번개 주루 (SVG 대체 렌더링, 투명 배경)"
+  },
+  "img/skills/fx-wind.png": {
+    "w": 256,
+    "h": 256,
+    "alpha": true,
+    "desc": "특수타법 배지 — 바람 타법 (SVG 대체 렌더링, 투명 배경)"
+  },
+  "img/skills/fx-sniper.png": {
+    "w": 256,
+    "h": 256,
+    "alpha": true,
+    "desc": "특수타법 배지 — 저격 타법 (SVG 대체 렌더링, 투명 배경)"
+  },
+  "img/skills/passive-contact.png": {
+    "w": 256,
+    "h": 256,
+    "alpha": true,
+    "desc": "패시브 배지 — 컨택 강화 (SVG 대체 렌더링, 투명 배경)"
+  },
+  "img/skills/passive-power.png": {
+    "w": 256,
+    "h": 256,
+    "alpha": true,
+    "desc": "패시브 배지 — 파워 강화 (SVG 대체 렌더링, 투명 배경)"
+  },
+  "img/skills/passive-speed.png": {
+    "w": 256,
+    "h": 256,
+    "alpha": true,
+    "desc": "패시브 배지 — 주루/스피드 강화 (SVG 대체 렌더링, 투명 배경)"
+  },
+  "img/skills/passive-control.png": {
+    "w": 256,
+    "h": 256,
+    "alpha": true,
+    "desc": "패시브 배지 — 제구 강화 (SVG 대체 렌더링, 투명 배경)"
+  },
+  "img/skills/passive-stamina.png": {
+    "w": 256,
+    "h": 256,
+    "alpha": true,
+    "desc": "패시브 배지 — 체력 강화 (SVG 대체 렌더링, 투명 배경)"
+  },
+  "img/skills/passive-mental.png": {
+    "w": 256,
+    "h": 256,
+    "alpha": true,
+    "desc": "패시브 배지 — 멘탈 강화 (SVG 대체 렌더링, 투명 배경)"
+  },
+  "img/fx/cutin-bat.png": {
+    "w": 1920,
+    "h": 600,
+    "alpha": false,
+    "desc": "타자 필살기 컷인 배경 1920x600 주황 속도선·화염 (Gemini 생성)"
+  },
+  "img/fx/cutin-pitch.png": {
+    "w": 1920,
+    "h": 600,
+    "alpha": false,
+    "desc": "투수 필살기 컷인 배경 1920x600 파랑 속도선·전격 (Gemini 생성)"
+  },
+  "img/fx/trophy.png": {
+    "w": 512,
+    "h": 512,
+    "alpha": true,
+    "desc": "우승 트로피 512x512 글자 없음 (SVG 대체 렌더링, 투명 배경)"
+  },
+  "img/fx/confetti-bg.png": {
+    "w": 1920,
+    "h": 1080,
+    "alpha": false,
+    "desc": "우승 축하 배경 1920x1080 꽃가루·폭죽·조명, 인물 없음 (SVG 대체 렌더링)"
+  },
+  "img/story/npc_coach.png": {
+    "w": 512,
+    "h": 512,
+    "alpha": true,
+    "desc": "차명훈 기본 초상화 (Codex 이미지 생성)"
+  },
+  "img/story/npc_pcoach.png": {
+    "w": 512,
+    "h": 512,
+    "alpha": true,
+    "desc": "오세진 기본 초상화 (Codex 이미지 생성)"
+  },
+  "img/story/npc_rival.png": {
+    "w": 512,
+    "h": 512,
+    "alpha": true,
+    "desc": "류건우 기본 초상화 (Codex 이미지 생성)"
+  },
+  "img/story/npc_catcher.png": {
+    "w": 512,
+    "h": 512,
+    "alpha": true,
+    "desc": "박재민 기본 초상화 (Codex 이미지 생성)"
+  },
+  "img/story/npc_senior.png": {
+    "w": 512,
+    "h": 512,
+    "alpha": true,
+    "desc": "송태오 기본 초상화 (Codex 이미지 생성)"
+  },
+  "img/story/npc_manager.png": {
+    "w": 512,
+    "h": 512,
+    "alpha": true,
+    "desc": "최서연 기본 초상화 (Codex 이미지 생성)"
+  },
+  "img/story/npc_trainer.png": {
+    "w": 512,
+    "h": 512,
+    "alpha": true,
+    "desc": "고은별 기본 초상화 (Codex 이미지 생성)"
+  },
+  "img/story/npc_scout.png": {
+    "w": 512,
+    "h": 512,
+    "alpha": true,
+    "desc": "남궁철 기본 초상화 (Codex 이미지 생성)"
+  },
+  "img/story/npc_family.png": {
+    "w": 512,
+    "h": 512,
+    "alpha": true,
+    "desc": "아버지 기본 초상화 (Codex 이미지 생성)"
+  },
+  "img/story/bg_school_field.png": {
+    "w": 1600,
+    "h": 900,
+    "alpha": false,
+    "desc": "청운고 낡은 야구장 (Codex 이미지 생성)"
+  },
+  "img/story/bg_clubroom.png": {
+    "w": 1600,
+    "h": 900,
+    "alpha": false,
+    "desc": "야구부실 (Codex 이미지 생성)"
+  },
+  "img/story/bg_rooftop.png": {
+    "w": 1600,
+    "h": 900,
+    "alpha": false,
+    "desc": "옥상 노을 (Codex 이미지 생성)"
+  },
+  "img/story/bg_riverside.png": {
+    "w": 1600,
+    "h": 900,
+    "alpha": false,
+    "desc": "강변 공원 (Codex 이미지 생성)"
+  },
+  "img/story/bg_snack.png": {
+    "w": 1600,
+    "h": 900,
+    "alpha": false,
+    "desc": "분식집 (Codex 이미지 생성)"
+  },
+  "img/story/bg_draft.png": {
+    "w": 1600,
+    "h": 900,
+    "alpha": false,
+    "desc": "드래프트 지명식 무대 (Codex 이미지 생성)"
+  },
+  "img/story/npc_coach_happy.png": {
+    "w": 512,
+    "h": 512,
+    "alpha": true,
+    "desc": "차명훈 초상화 · 기쁨 (Codex 이미지 생성)"
+  },
+  "img/story/npc_coach_serious.png": {
+    "w": 512,
+    "h": 512,
+    "alpha": true,
+    "desc": "차명훈 초상화 · 진지함 (Codex 이미지 생성)"
+  },
+  "img/story/npc_rival_happy.png": {
+    "w": 512,
+    "h": 512,
+    "alpha": true,
+    "desc": "류건우 초상화 · 기쁨 (Codex 이미지 생성)"
+  },
+  "img/story/npc_rival_serious.png": {
+    "w": 512,
+    "h": 512,
+    "alpha": true,
+    "desc": "류건우 초상화 · 진지함 (Codex 이미지 생성)"
+  },
+  "img/story/npc_catcher_happy.png": {
+    "w": 512,
+    "h": 512,
+    "alpha": true,
+    "desc": "박재민 초상화 · 기쁨 (Codex 이미지 생성)"
+  },
+  "img/story/npc_catcher_serious.png": {
+    "w": 512,
+    "h": 512,
+    "alpha": true,
+    "desc": "박재민 초상화 · 진지함 (Codex 이미지 생성)"
+  },
+  "img/story/npc_manager_happy.png": {
+    "w": 512,
+    "h": 512,
+    "alpha": true,
+    "desc": "최서연 초상화 · 기쁨 (Codex 이미지 생성)"
+  },
+  "img/story/npc_manager_serious.png": {
+    "w": 512,
+    "h": 512,
+    "alpha": true,
+    "desc": "최서연 초상화 · 진지함 (Codex 이미지 생성)"
+  },
+  "img/story/npc_family_happy.png": {
+    "w": 512,
+    "h": 512,
+    "alpha": true,
+    "desc": "아버지 초상화 · 기쁨 (Codex 이미지 생성)"
+  },
+  "img/story/npc_family_serious.png": {
+    "w": 512,
+    "h": 512,
+    "alpha": true,
+    "desc": "아버지 초상화 · 진지함 (Codex 이미지 생성)"
+  },
+  "img/story/end_first_pick_star.png": {
+    "w": 1600,
+    "h": 900,
+    "alpha": false,
+    "desc": "황금세대 1라운드 슈퍼스타 (Codex 이미지 생성)"
+  },
+  "img/story/end_underdog_miracle.png": {
+    "w": 1600,
+    "h": 900,
+    "alpha": false,
+    "desc": "하위 지명의 기적 (Codex 이미지 생성)"
+  },
+  "img/story/end_phoenix_comeback.png": {
+    "w": 1600,
+    "h": 900,
+    "alpha": false,
+    "desc": "불사조의 귀환 (Codex 이미지 생성)"
+  },
+  "img/story/end_rival_destiny.png": {
+    "w": 1600,
+    "h": 900,
+    "alpha": false,
+    "desc": "운명의 콤비 / 시대를 가르는 맞수 (Codex 이미지 생성)"
+  },
+  "img/story/end_craftsman_path.png": {
+    "w": 1600,
+    "h": 900,
+    "alpha": false,
+    "desc": "멈추지 않는 승부사 (Codex 이미지 생성)"
+  },
+  "img/story/end_bluecloud_promise.png": {
+    "w": 1600,
+    "h": 900,
+    "alpha": false,
+    "desc": "청운의 영원한 약속 (Codex 이미지 생성)"
+  },
+  "img/story/npc_pcoach_happy.png": {
+    "w": 512,
+    "h": 512,
+    "alpha": true,
+    "desc": "오세진 초상화 · 기쁨 (Codex 이미지 생성)"
+  },
+  "img/story/npc_pcoach_serious.png": {
+    "w": 512,
+    "h": 512,
+    "alpha": true,
+    "desc": "오세진 초상화 · 진지함 (Codex 이미지 생성)"
+  },
+  "img/story/npc_senior_happy.png": {
+    "w": 512,
+    "h": 512,
+    "alpha": true,
+    "desc": "송태오 초상화 · 기쁨 (Codex 이미지 생성)"
+  },
+  "img/story/npc_senior_serious.png": {
+    "w": 512,
+    "h": 512,
+    "alpha": true,
+    "desc": "송태오 초상화 · 진지함 (Codex 이미지 생성)"
+  },
+  "img/story/npc_trainer_happy.png": {
+    "w": 512,
+    "h": 512,
+    "alpha": true,
+    "desc": "고은별 초상화 · 기쁨 (Codex 이미지 생성)"
+  },
+  "img/story/npc_trainer_serious.png": {
+    "w": 512,
+    "h": 512,
+    "alpha": true,
+    "desc": "고은별 초상화 · 진지함 (Codex 이미지 생성)"
+  },
+  "img/story/npc_scout_happy.png": {
+    "w": 512,
+    "h": 512,
+    "alpha": true,
+    "desc": "남궁철 초상화 · 기쁨 (Codex 이미지 생성)"
+  },
+  "img/story/npc_scout_serious.png": {
+    "w": 512,
+    "h": 512,
+    "alpha": true,
+    "desc": "남궁철 초상화 · 진지함 (Codex 이미지 생성)"
+  }
+}

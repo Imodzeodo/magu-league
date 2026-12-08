@@ -1,0 +1,280 @@
+.manager-screen {
+  min-height: calc(100svh - 64px);
+  background: var(--ink);
+}
+
+.manager-shell {
+  width: min(1120px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: 22px 0 40px;
+}
+
+.manager-shell h1, .manager-shell h2, .manager-shell h3, .manager-shell p { margin: 0; }
+.manager-shell h1 { font-size: clamp(1.55rem, 4vw, 2.65rem); color: var(--cream); }
+.manager-shell h2 { font-size: 1.18rem; color: var(--cream); }
+.manager-shell h3 { font-size: .96rem; color: var(--cream); }
+.manager-shell button, .manager-shell select { min-width: 0; }
+.manager-shell select { width: auto; max-width: 100%; }
+.manager-shell > div > .manager-grid { margin: 12px 0; }
+.manager-stack, .manager-live { display: grid; gap: 12px; min-width: 0; }
+.manager-grid { display: grid; gap: 9px; }
+.manager-slots, .manager-market { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.manager-clubs { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.manager-club-bio { color: var(--muted); padding: 5px 0; }
+
+.manager-panel, .manager-header {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  padding: 13px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.manager-panel > .button { justify-self: start; }
+.manager-panel > select { justify-self: start; }
+.manager-header { grid-template-columns: auto minmax(0, 1fr); align-items: center; }
+.manager-header p, .manager-hint { color: var(--muted); font-size: .88rem; }
+.manager-actions, .manager-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.manager-actions select { min-height: 36px; }
+.manager-actions .button, .manager-nav .button, .manager-cards .button { min-height: 36px; padding: 5px 10px; }
+.manager-nav [aria-current] { color: var(--gold); border-color: var(--gold); }
+
+.manager-club {
+  display: grid;
+  gap: 6px;
+  justify-items: stretch;
+  text-align: left;
+  padding: 10px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  color: var(--cream);
+}
+.manager-club[aria-pressed="true"], .manager-lineup-row [aria-pressed="true"] { border-color: var(--gold); }
+.manager-club small { color: var(--muted); }
+.manager-strength { display: grid; gap: 3px; }
+.manager-strength > span {
+  display: grid; grid-template-columns: 44px minmax(0, 1fr) 2em; gap: 4px;
+  align-items: center; font-size: .74rem;
+}
+.manager-strength b { text-align: right; font-variant-numeric: tabular-nums; }
+.manager-club progress { display: block; height: 5px; }
+
+.manager-art { display: inline-grid; place-items: center; width: 30px; height: 30px; overflow: hidden; }
+.manager-art img { width: 100%; height: 100%; object-fit: contain; }
+.manager-emblem { width: 55px; height: 55px; }
+.manager-portrait { width: 52px; height: 52px; border-radius: 6px; background: #263553; }
+.manager-player {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 8px;
+  min-width: 0;
+}
+.manager-player-data { display: grid; gap: 3px; }
+.manager-player-data > small { color: var(--muted); }
+.manager-grades, .manager-skill-icons { display: flex; flex-wrap: wrap; gap: 3px 8px; }
+.manager-grades span { display: inline-flex; align-items: baseline; gap: 3px; }
+.manager-grades small { font-size: .7rem; }
+.manager-grades strong { font-size: .75rem; }
+.manager-skill-icon { width: 22px; height: 22px; color: var(--gold); }
+.manager-lineup { display: grid; gap: 6px; }
+.manager-lineup-row { display: grid; grid-template-columns: 54px minmax(0, 1fr) minmax(160px, 220px); gap: 8px; align-items: center; padding: 7px; background: #19243a; border-radius: 7px; }
+.manager-lineup-row > .button { padding: 4px; min-height: 36px; }
+.manager-roster-controls { display: grid; grid-template-columns: minmax(0, 1fr) minmax(62px, .66fr); gap: 4px; }
+.manager-staff { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.manager-staff-row { display: grid; gap: 7px; padding: 8px; background: #19243a; border-radius: 7px; }
+.manager-contract { display: grid; align-content: start; gap: 7px; padding: 8px; background: #19243a; border-radius: 7px; }
+.manager-contract .button { justify-self: start; }
+.manager-training { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.manager-training-row { display: flex; justify-content: space-between; align-items: center; gap: 4px; }
+.manager-news { color: var(--muted); margin: 0; padding-left: 18px; }
+.manager-error, .manager-key { color: #ffdca3; border: 1px solid #a3834c; background: #30293b; padding: 7px 10px; border-radius: 7px; }
+
+.manager-table-wrap { min-width: 0; overflow-x: auto; border: 1px solid var(--line); border-radius: 7px; }
+.manager-table { border-collapse: collapse; width: 100%; white-space: nowrap; font-size: .88rem; }
+.manager-table th, .manager-table td { padding: 6px 8px; text-align: left; border-bottom: 1px solid #334159; }
+.manager-table th { background: #1c2a45; }
+.manager-table tr:last-child td { border-bottom: 0; }
+.manager-table .manager-highlight { color: var(--gold); background: #342e3e; font-weight: 800; }
+.manager-panel details { padding: 6px 0; }
+.manager-panel summary { cursor: pointer; font-size: .9rem; }
+
+.manager-scoreboard { display: flex; flex-wrap: wrap; padding: 6px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); gap: 5px; }
+.manager-scoreclub, .manager-scorestate { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 5px 9px; }
+.manager-scoreclub { flex: 1; min-width: 150px; border-left: 3px solid var(--manager-club, var(--gold)); }
+.manager-scoreclub > span { display: grid; }
+.manager-scoreclub small { color: var(--muted); font-size: .76rem; }
+.manager-scoreclub strong { color: var(--cream); }
+.manager-scoreclub b { margin-left: auto; font-size: 1.5rem; }
+.manager-scorestate { color: var(--gold); font-size: .9rem; font-weight: 800; }
+.manager-count { display: grid; gap: 2px; white-space: nowrap; }
+.manager-count span { color: var(--muted); font-size: .77rem; }
+.manager-bases { display: grid; grid-template-columns: repeat(3, 10px); grid-template-rows: repeat(2, 10px); gap: 2px; margin-right: 3px; }
+.manager-bases i { display: block; width: 8px; height: 8px; transform: rotate(45deg); background: #33445f; border: 1px solid #9dabbd; }
+.manager-bases i:nth-child(1) { grid-area: 2 / 3; }
+.manager-bases i:nth-child(2) { grid-area: 1 / 2; }
+.manager-bases i:nth-child(3) { grid-area: 2 / 1; }
+.manager-bases .occupied { background: var(--gold); border-color: #fff2c6; }
+.manager-series-banner { padding: 7px 10px; border-left: 3px solid var(--gold); background: #302b40; }
+.manager-playoffs .manager-scoreboard { border-color: #e1bb63; box-shadow: 0 0 12px #dda63a42; }
+.manager-playoffs .manager-field-wrap { position: relative; }
+.manager-playoffs .manager-field-wrap::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(circle at 10% 24%, #fff8bead, transparent 4%),
+    radial-gradient(circle at 86% 27%, #e5faffbe, transparent 4%);
+  animation: manager-stands 2.9s ease-in-out infinite;
+}
+@keyframes manager-stands { 0%, 20%, 58%, 100% { opacity: .12; } 37%, 74% { opacity: .86; } }
+
+.manager-match-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: 10px; }
+.manager-field-wrap { overflow: hidden; border: 1px solid var(--line); border-radius: 8px; background: #152539; }
+.manager-field { display: block; width: 100%; height: auto; }
+.manager-spoken { min-height: 2rem; padding: 6px 9px; color: #ffe5ac; }
+.manager-players-now, .manager-cards { display: flex; flex-wrap: wrap; gap: 6px 9px; }
+.manager-players-now { color: var(--muted); }
+.manager-broadcast { display: grid; gap: 4px; min-height: 54px; margin: 0; padding-left: 18px; color: var(--muted); font-size: .84rem; }
+.manager-tactical { color: #a7f1c2; }
+.manager-substitutions { display: grid; gap: 5px; }
+.manager-substitutions .manager-actions > strong { min-width: 66px; font-size: .85rem; }
+.manager-substitutions select { flex: 1 1 95px; }
+
+#roster-editor { width: min(520px, calc(100% - 30px)); max-height: calc(100svh - 20px); }
+#roster-editor form { display: grid; gap: 8px; }
+.manager-editor-grid { display: grid; gap: 7px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+#roster-editor input {
+  width: 100%; min-height: 36px; border: 1px solid var(--line); border-radius: 6px;
+  background: #101a2e; color: var(--cream); padding: 5px 7px; font: inherit;
+}
+
+@media (max-width: 800px) {
+  .manager-clubs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .manager-market, .manager-staff { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 680px) {
+  .manager-shell { width: calc(100% - 16px); padding-top: 10px; }
+  .manager-match-layout { grid-template-columns: minmax(0, 1fr); }
+  .manager-lineup-row { grid-template-columns: 42px minmax(0, 1fr); }
+  .manager-roster-controls { grid-column: 2; }
+}
+@media (max-width: 430px) {
+  .manager-clubs, .manager-training { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .manager-market, .manager-slots, .manager-staff { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Dynasty offseason and club operations */
+.dynasty-page { margin: auto; max-width: 1100px; }
+.dynasty-page .manager-actions { flex-wrap: wrap; }
+.dynasty-steps { display: flex; flex-wrap: wrap; gap: .45rem; margin: 0; padding: 0; list-style: none; }
+.dynasty-steps li { background: #13253b; border: 1px solid #4f667b; color: #d3e0ee; padding: .5rem .75rem; }
+.dynasty-steps [aria-current] { border-color: #f2ce79; background: #26344a; color: #ffdfa0; font-weight: 700; }
+.dynasty-controls { display: flex; flex-wrap: wrap; align-items: end; gap: .7rem; }
+.dynasty-controls label { display: grid; gap: .35rem; }
+.dynasty-controls input[type="number"] { min-height: 40px; width: 8em; background: #0c1c2d; color: #fff; border: 1px solid #516b82; padding: .3rem .5rem; }
+.dynasty-controls .dynasty-check, .dynasty-check { display: inline-flex; align-items: center; gap: .35rem; }
+.dynasty-message { background: #25384d; color: #ffe7af; border-left: 3px solid #eabf63; padding: .65rem .9rem; }
+.dynasty-trade-columns { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .8rem; margin: .8rem 0; }
+.dynasty-trade-assets { min-width: 0; max-height: 310px; overflow: auto; border: 1px solid #4f667b; }
+.dynasty-trade-assets label { display: flex; gap: .4rem; padding: .35rem 0; align-items: baseline; }
+.dynasty-trophies { display: flex; flex-wrap: wrap; gap: .6rem; }
+.dynasty-trophy { display: grid; justify-items: center; background: #2a3446; border-bottom: 3px solid #ebbe58; padding: .45rem .7rem; color: #ffdd93; }
+.dynasty-trophy .manager-emblem { width: 56px; height: 56px; }
+.dynasty-award { color: #ffdd93; font-size: 1.15rem; }
+.dynasty-news li { margin: .45rem 0; }
+@media (max-width: 600px) {
+  .dynasty-trade-columns { grid-template-columns: minmax(0,1fr); }
+  .dynasty-trade-assets { max-height: 220px; }
+}
+
+.dynasty-dialog { width: min(620px,calc(100% - 28px)); box-sizing: border-box; max-height: 90svh; overflow: auto; border: 1px solid #9d8756; background: #11243a; color: #f5edda; padding: 1rem; }
+.dynasty-dialog::backdrop { background: #041021be; }
+.dynasty-dialog h2 { margin: 0 0 .5rem; color: #ffdc96; }
+.dynasty-trade-row { display: grid; grid-template-columns: auto minmax(0,1fr); gap: .5rem; align-items: baseline; padding: .24rem 0; }
+.dynasty-trade-row small { display: block; color: #c7d6e7; margin: .2rem 0; }
+.dynasty-trade-row .button { min-height: 32px; padding: .22rem .5rem; }
+.dynasty-fa-profile { position: sticky; top: -1rem; z-index: 1; background: #11243a; border-bottom: 1px solid #5c7187; padding: .5rem 0; }
+.dynasty-need { display: inline-block; color: #ffe0a2; background: #574329; margin-left: .3rem; padding: .15rem .3rem; white-space: nowrap; }
+
+/* P7A-03: 1366x768 신인 드래프트 표에서 '지명' 버튼이 스크롤 없이 항상 보이도록 세부 툴 열 2줄 압축 */
+.dynasty-page .manager-table:has([id^="dynasty-pick-"]) {
+  font-size: .82rem;
+}
+.dynasty-page .manager-table:has([id^="dynasty-pick-"]) th,
+.dynasty-page .manager-table:has([id^="dynasty-pick-"]) td {
+  padding: 5px 6px;
+  vertical-align: middle;
+}
+.dynasty-page .manager-table:has([id^="dynasty-pick-"]) td:nth-child(2) {
+  white-space: normal;
+  min-width: 150px;
+  max-width: 220px;
+  line-height: 1.3;
+}
+.dynasty-page .manager-table:has([id^="dynasty-pick-"]) td:nth-child(3) {
+  white-space: normal;
+  min-width: 112px;
+  max-width: 152px;
+  line-height: 1.3;
+}
+.dynasty-page .manager-table:has([id^="dynasty-pick-"]) td:nth-child(4) {
+  white-space: normal;
+  min-width: 170px;
+  max-width: 224px;
+  line-height: 1.34;
+  font-size: .77rem;
+}
+.dynasty-page .manager-table:has([id^="dynasty-pick-"]) td:nth-child(5) {
+  white-space: normal;
+  min-width: 96px;
+  max-width: 132px;
+  line-height: 1.3;
+  font-size: .8rem;
+}
+.dynasty-page .manager-table:has([id^="dynasty-pick-"]) td:nth-child(6),
+.dynasty-page .manager-table:has([id^="dynasty-pick-"]) td:nth-child(7) {
+  white-space: nowrap;
+  width: 1%;
+}
+.dynasty-page .manager-table:has([id^="dynasty-pick-"]) td .button {
+  min-height: 32px;
+  padding: 4px 10px;
+  font-size: .8rem;
+}
+
+/* P7A-06: 스프링캠프 상단 고정 개막 바 불투명 배경 + 그림자로 겹침 해소 */
+.dynasty-camp-open {
+  position: sticky;
+  top: 0;
+  z-index: 8;
+  padding: 4px 0;
+  background: #0c1728;
+  border-radius: 11px;
+}
+.dynasty-camp-open > .manager-panel {
+  background: #14253e;
+  border: 1px solid #5f7a9c;
+  box-shadow: 0 10px 26px rgba(4, 10, 22, 0.88), 0 0 0 1px rgba(242, 206, 121, 0.28);
+}
+.dynasty-camp-summary { display: grid; gap: .65rem; grid-template-columns: repeat(2,minmax(0,1fr)); }
+@media (max-width: 640px) { .dynasty-camp-summary { grid-template-columns: minmax(0,1fr); } }
+.manager-outlook { display:flex; flex-wrap:wrap; gap:5px 16px; padding:9px 12px; border-left:3px solid #e9bd6d; border-radius:8px; background:#192c45; color:#dce8f8; font-size:.82rem; }
+.manager-outlook strong { margin-right:4px; color:#f5d28b; }
+.manager-compare-picker { margin-block:8px; padding:8px 12px; background:#1c304b; border-radius:8px; }
+.manager-compare-picker summary { cursor:pointer; }
+.manager-compare-options { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(10rem,100%),1fr)); max-height:10rem; overflow:auto; gap:4px 12px; margin-top:6px; }
+.manager-compare-options label,.manager-compare-check { display:inline-flex; gap:7px; align-items:center; cursor:pointer; }
+.manager-compare-options label { min-height:32px; }
+.manager-compare-check { min-height:32px; }
+.manager-compare-check input,.manager-compare-options input { width:1rem; height:1rem; flex-shrink:0; accent-color:#e9bd6d; }
+.manager-comparison { min-width:0; margin-block:8px; padding:8px 12px; background:#14243a; border:1px solid #465e80; border-radius:8px; }
+.manager-comparison h3,.manager-comparison p { margin:0; }
+.manager-compare-output:not(:empty) { margin-top:8px; }
+.manager-compare-output .manager-table { white-space:normal; }
+.manager-compare-output .manager-table th { overflow-wrap:anywhere; }
+.manager-power { min-width:0; padding:12px 16px; background:#172a44; border:1px solid #465e80; }
+.manager-power h2 { margin:0; font-size:1rem; color:#f5d28b; }
+.manager-power dl { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(8rem,100%),1fr)); gap:8px 16px; margin:8px 0; }
+.manager-power dt { color:#c0cde1; font-size:.76rem; }
+.manager-power dd { margin:0; font-weight:700; }
+.manager-power p { margin:0; padding-top:7px; border-top:1px solid #465e80; font-size:.85rem; }

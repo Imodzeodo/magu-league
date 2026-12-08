@@ -1,0 +1,532 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1424">
+  <title>마구 리그</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/game.css">
+  <link rel="stylesheet" href="css/polish.css">
+  <link rel="stylesheet" href="css/career.css">
+  <link rel="stylesheet" href="css/manager.css">
+  <link rel="stylesheet" href="css/broadcast.css">
+  <link rel="stylesheet" href="css/review.css">
+  <link rel="stylesheet" href="css/story.css">
+  <link rel="stylesheet" href="css/modes.css">
+  <link rel="stylesheet" href="css/daily.css">
+  <link rel="stylesheet" href="css/broadcast-intro.css">
+  <link rel="stylesheet" href="css/help.css">
+  <script defer src="data/teams.js"></script>
+  <script defer src="data/stadiums.js"></script>
+  <script defer src="data/players.js"></script>
+  <script defer src="js/pitch-profiles.js"></script>
+  <script defer src="data/skills.js"></script>
+  <script defer src="data/events.js"></script>
+  <script defer src="data/story.js"></script>
+  <script defer src="data/league.js"></script>
+  <script defer src="js/rules.js"></script>
+  <script defer src="js/skills.js"></script>
+  <script defer src="js/stadium.js"></script>
+  <script defer src="js/sim.js"></script>
+  <script defer src="js/fx.js"></script>
+  <script defer src="audio/manifest.js"></script>
+  <script defer src="js/bgm.js"></script>
+  <script defer src="js/audio.js"></script>
+  <script defer src="js/broadcast-intro.js"></script>
+  <script defer src="js/save.js"></script>
+  <script defer src="js/fielding.js"></script>
+  <script defer src="js/play-sim.js"></script>
+  <script defer src="js/anim.js"></script>
+  <script defer src="js/sd-players.js"></script>
+  <script defer src="js/field-view.js"></script>
+  <script defer src="js/cut-shots.js"></script>
+  <script defer src="js/cut-reel.js"></script>
+  <script defer src="js/play-view.js"></script>
+  <script defer src="js/player-art.js"></script>
+  <script defer src="js/atbat.js"></script>
+  <script defer src="js/league.js"></script>
+  <script defer src="js/career.js"></script>
+  <script defer src="js/story.js"></script>
+  <script defer src="js/story-mini.js"></script>
+  <script defer src="js/story-ui.js"></script>
+  <script defer src="js/league-ui.js"></script>
+  <script defer src="js/career-ui.js"></script>
+  <script defer src="js/dynasty.js"></script>
+  <script defer src="js/draft.js"></script>
+  <script defer src="js/trade.js"></script>
+  <script defer src="js/manager.js"></script>
+  <script defer src="js/allstar.js"></script>
+  <script defer src="js/manager-ui.js"></script>
+  <script defer src="js/progress.js"></script>
+  <script defer src="js/derby.js"></script>
+  <script defer src="js/challenge.js"></script>
+  <script defer src="js/daily.js"></script>
+  <script defer src="js/album.js"></script>
+  <script defer src="js/daily-ui.js"></script>
+  <script defer src="js/modes-ui.js"></script>
+  <script defer src="js/ui.js"></script>
+</head>
+<body data-screen="title">
+  <div class="mg-stage-bg" aria-hidden="true"></div>
+  <div class="mg-stage-grid" aria-hidden="true"></div>
+  <div class="mg-floodlights" aria-hidden="true">
+    <i class="mg-beam mg-beam-left"></i><i class="mg-beam mg-beam-right"></i>
+  </div>
+  <header class="app-header">
+    <button class="wordmark" id="home-button" type="button">마구<span>리그</span></button>
+    <button class="button subtle" id="leave-game" type="button" hidden>경기 나가기</button>
+    <button class="button subtle" id="open-help" type="button">도움말</button>
+    <button class="button subtle" id="open-settings" type="button">설정</button>
+  </header>
+
+  <p id="achievement-notice" role="status" hidden></p>
+  <p id="save-notice" role="status" hidden></p>
+  <aside id="onboarding-tip" class="onboarding-tip" role="region" aria-labelledby="onboarding-tip-title" aria-live="polite" hidden>
+    <div class="onboarding-tip-head">
+      <strong id="onboarding-tip-title"></strong>
+    </div>
+    <p id="onboarding-tip-body"></p>
+    <div class="onboarding-tip-actions">
+      <button class="button primary" id="onboarding-tip-dismiss" type="button">확인 · 다시 보지 않기</button>
+    </div>
+  </aside>
+  <main>
+    <section class="screen title-screen" id="title" aria-labelledby="title-heading">
+      <div class="title-art" aria-hidden="true"></div>
+      <div class="title-sparks" aria-hidden="true">
+        <i></i><i></i><i></i><i></i><i></i><i></i>
+      </div>
+      <div class="title-content">
+        <h1 id="title-heading"><span>마구<br>리그</span></h1>
+        <p class="title-league-label" id="title-league-label"></p>
+        <div class="title-actions">
+          <button class="button primary mg-btn mg-btn-primary mg-btn-skew mg-sheen" id="start" type="button"><span>게임 시작 <span aria-hidden="true">▶</span></span></button>
+          <div class="title-shortcuts">
+            <button class="button subtle mg-btn mg-btn-team mg-btn-skew" id="title-quick" type="button"><span>빠른 3이닝</span></button>
+            <button class="button subtle mg-btn mg-btn-ghost mg-btn-skew" id="title-derby" type="button"><span>홈런 더비</span></button>
+            <button class="button subtle mg-btn mg-btn-ghost mg-btn-skew" id="title-practice" type="button"><span>수비 연습장</span></button>
+            <button class="button subtle mg-btn mg-btn-ghost mg-btn-skew" id="title-career" type="button"><span>마이 스타</span></button>
+            <button class="button subtle mg-btn mg-btn-ghost mg-btn-skew" id="title-manager" type="button"><span>감독 모드</span></button>
+            <button class="button subtle mg-btn mg-btn-ghost mg-btn-skew" id="title-help" type="button"><span>도움말</span></button>
+          </div>
+        </div>
+      </div>
+      <div class="title-footer">
+        <div id="title-clubs" aria-label="참가 구단"></div>
+        <p>첫 입력으로 소리가 켜집니다</p>
+      </div>
+    </section>
+
+    <section class="screen menu-screen" id="modes" aria-labelledby="modes-heading" hidden>
+      <div class="menu-wrap">
+        <h1 id="modes-heading" class="mg-title">어떤 무대에서 승부할까요?</h1>
+        <div id="resume-banner" class="mg-panel mg-panel-accent" hidden></div>
+        <div class="mode-list mode-categories">
+          <article class="mode-card mode-quick">
+            <span class="mode-illustration"><img src="img/sprites/batter_swing.png" alt=""></span>
+            <h2>경기</h2>
+            <div class="mode-links">
+              <button id="quick-mode" class="button primary" type="button">빠른 대결</button>
+              <button id="mode-local" class="button subtle" type="button">2P 대전</button>
+              <button id="mode-derby" class="button subtle" type="button">홈런 더비</button>
+              <button id="mode-challenge" class="button subtle" type="button">도전 시나리오</button>
+            </div>
+          </article>
+          <article class="mode-card mode-career">
+            <span class="mode-illustration" id="mode-career-art"></span>
+            <h2>커리어</h2>
+            <div class="mode-links">
+              <button id="mode-story" class="button primary" type="button">이야기 모드</button>
+              <button id="career-mode" class="button subtle" type="button">프로 바로 시작</button>
+            </div>
+          </article>
+          <article class="mode-card mode-manager">
+            <span class="mode-illustration" id="mode-manager-art"></span>
+            <h2>감독</h2>
+            <div class="mode-links">
+              <button id="manager-mode" class="button subtle" type="button">시즌 감독</button>
+              <button id="mode-dynasty" class="button primary" type="button">감독 왕조</button>
+              <button id="mode-standings" class="button subtle" type="button">리그 순위·대진표<small id="mode-standings-note"></small></button>
+            </div>
+          </article>
+          <article class="mode-card mode-archive">
+            <span class="mode-illustration"><img src="img/fx/trophy.png" alt=""></span>
+            <h2>기록</h2>
+            <nav class="mode-links profile-actions" aria-label="기록과 도감">
+              <button id="mode-legends" class="button subtle" type="button">레전드 기록실<small id="mode-legend-count"></small></button>
+              <button id="achievement-mode" class="button subtle" type="button">업적<small id="mode-achievement-count"></small></button>
+              <button id="catalog-mode" class="button subtle" type="button">스킬 도감<small id="mode-skill-count"></small></button>
+              <button id="mode-practice" class="button subtle" type="button">수비 연습장</button>
+            </nav>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen menu-screen" id="teams" aria-labelledby="teams-heading" hidden>
+      <div class="menu-wrap">
+        <h1 id="teams-heading">빠른 대결</h1>
+        <div class="extra-actions" id="local-options">
+          <button class="button subtle" id="quick-single" type="button" aria-pressed="true">1P 대결</button>
+          <button class="button subtle" id="quick-local" type="button" aria-pressed="false">2P 대전</button>
+          <label id="local-keyboard-option" hidden><input id="local-keyboard" type="checkbox"> 2인 키보드 · 1P WASD/F · 2P 방향키/Enter</label>
+        </div>
+        <div class="quick-sides" aria-label="선택할 경기 편">
+          <button class="button subtle" id="away-card" type="button" aria-pressed="true"><small>원정 · 내 팀</small><strong></strong></button>
+          <span aria-hidden="true">VS</span>
+          <button class="button subtle" id="home-card" type="button" aria-pressed="false"><small>홈 · 상대 팀</small><strong></strong></button>
+          <select id="away-team" aria-label="원정 구단" hidden></select>
+          <select id="home-team" aria-label="홈 구단" hidden></select>
+        </div>
+        <div id="quick-club-grid"></div>
+        <p id="team-error" class="error" role="status" hidden>서로 다른 두 구단을 선택하세요.</p>
+        <div class="menu-actions">
+          <button class="button subtle" id="teams-back" type="button">모드 선택</button>
+          <button class="button primary" id="play" type="button">경기 시작</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen menu-screen" id="extras" aria-label="이벤트 경기" hidden><div class="menu-wrap extra-wrap" id="extra-content"></div></section>
+    <section class="screen menu-screen" id="collection" aria-label="업적과 스킬 도감" hidden></section>
+    <section class="screen career-screen" id="career" aria-label="마이 스타 선수 육성" hidden></section>
+    <section class="screen manager-screen" id="manager" aria-label="감독 모드" hidden></section>
+
+    <section class="screen game-screen" id="game" aria-label="빠른 대결 경기" hidden>
+      <div class="game-brief">
+        <p id="mode-event-hud" class="career-game-banner" hidden></p>
+        <p id="career-game-banner" class="career-game-banner" hidden></p>
+        <button class="button subtle" id="allstar-fast-watch" type="button" hidden>빠르게 관전</button>
+        <button class="button subtle" id="career-skip-game" type="button" hidden>남은 장면 자동 진행</button>
+      </div>
+      <div class="scoreboard mg-num">
+        <div class="score-teams">
+          <div class="score-team" id="score-away"><span></span><strong>0</strong></div>
+          <div class="score-team" id="score-home"><span></span><strong>0</strong></div>
+        </div>
+        <div class="inning-box">
+          <strong id="inning">1회 초</strong>
+          <span id="role">내 공격</span>
+        </div>
+        <div class="counts" id="counts" role="img" aria-label="0볼 0스트라이크 0아웃">
+          <div data-count="balls" class="balls" aria-hidden="true"><b>B</b><i></i><i></i><i></i></div>
+          <div data-count="strikes" class="strikes" aria-hidden="true"><b>S</b><i></i><i></i></div>
+          <div data-count="outs" class="outs" aria-hidden="true"><b>O</b><i></i><i></i></div>
+        </div>
+        <div class="bases" id="bases" role="img" aria-label="주자 없음">
+          <i data-base="1" aria-hidden="true"></i><i data-base="2" aria-hidden="true"></i><i data-base="3" aria-hidden="true"></i>
+        </div>
+        <div class="score-detail" id="score-detail"></div>
+      </div>
+      <div class="game-layout">
+        <div class="stage">
+          <canvas id="diamond" width="960" height="540" aria-label="타석과 경기장"></canvas>
+          <p id="intro" class="intro" hidden></p>
+          <p id="game-key-hints" class="game-key-hints" hidden></p>
+          <div id="field-controls" class="field-controls" hidden>
+            <p id="field-instruction"></p>
+            <div id="field-buttons" class="field-buttons"></div>
+            <div id="throw-gauge" class="throw-gauge" hidden>
+              <progress id="throw-meter" max="1" value="0" aria-label="송구 게이지. 72~84%는 정확한 송구, 90% 초과는 악송구입니다."></progress>
+              <span aria-hidden="true"></span>
+            </div>
+          </div>
+          <p id="broadcast" class="broadcast" role="status"></p>
+        </div>
+        <aside class="controls" aria-label="타석 조작">
+          <div class="matchup">
+            <div class="player-strip" id="batter-card">
+              <canvas class="portrait" width="88" height="88" aria-hidden="true"></canvas>
+              <div><span class="player-role">타자</span><strong></strong><small></small></div>
+              <span class="player-skill"></span>
+            </div>
+            <div class="player-strip" id="pitcher-card">
+              <canvas class="portrait" width="88" height="88" aria-hidden="true"></canvas>
+              <div><span class="player-role">투수</span><strong></strong><small></small></div>
+              <span class="player-skill"></span>
+            </div>
+          </div>
+          <div class="control-body">
+            <div class="plate-hints">
+              <div class="pitches" id="pitch-types" aria-label="구종" hidden></div>
+              <p class="instruction" id="instruction"></p>
+              <p class="pitch-info" id="pitch-info" hidden></p>
+            </div>
+            <section class="practice-panel" id="practice-panel" aria-label="수비 연습장" hidden>
+              <h2 id="practice-stage"></h2>
+              <ol class="practice-stages" id="practice-stages" aria-label="단계별 최고 별"></ol>
+              <p id="practice-progress" aria-live="polite"></p>
+              <dl class="practice-stats">
+                <div><dt>점수</dt><dd id="practice-score"></dd></div>
+                <div><dt>콤보</dt><dd id="practice-combo"></dd></div>
+                <div><dt>최고 점수</dt><dd id="practice-best"></dd></div>
+              </dl>
+              <div class="practice-stars">
+                <span id="practice-stars" aria-label="현재 별"></span>
+                <progress id="practice-meter" value="0" aria-label="별 진행"></progress>
+              </div>
+              <p id="practice-next-ball"></p>
+              <div class="manager-actions" id="practice-complete" hidden>
+                <button class="button primary" id="practice-next" type="button">다음 단계</button>
+                <button class="button subtle" id="practice-again" type="button">다시 연습</button>
+                <button class="button subtle" id="practice-back" type="button">타이틀로</button>
+              </div>
+            </section>
+            <div class="running-dock" id="running-dock" hidden>
+              <select id="runner-select" aria-label="주자 선택" hidden></select>
+              <button class="button subtle" type="button" id="runner-lead-down" hidden>리드 −</button>
+              <button class="button subtle" type="button" id="runner-lead"><span>리드 0</span><kbd>L</kbd></button>
+              <button class="button subtle" type="button" id="runner-steal" aria-pressed="false"><span>도루 예약</span><kbd>R</kbd></button>
+              <button class="button subtle" type="button" id="runner-double" hidden>더블 스틸</button>
+            </div>
+            <div class="running-dock" id="pickoff-dock" hidden>
+              <button class="button subtle" type="button" id="arm-pickoff" aria-pressed="false">견제</button>
+              <button class="button subtle" type="button" id="pitchout">피치아웃</button>
+              <div class="running-dock" id="pickoff-bases" hidden></div>
+            </div>
+            <div id="event-tactics" class="extra-actions" hidden></div>
+            <div class="plate-dock">
+              <div class="plate-action">
+                <span id="pitch-countdown" hidden>곧 투구합니다 <b></b></span>
+                <button class="button primary" id="action" type="button">투구 시작</button>
+                <button class="button subtle" id="bunt" type="button" hidden>번트 <kbd>B</kbd></button>
+              </div>
+              <div class="special-box">
+                <div class="meter-label"><span id="skill-name">특수 게이지</span><strong id="skill-percent">0%</strong></div>
+                <progress id="skill-meter" max="100" value="0" aria-label="특수 게이지"></progress>
+                <button class="button special" id="skill" type="button" disabled>특수 기술 <kbd>E</kbd></button>
+              </div>
+            </div>
+          </div>
+          <section class="plate-notes" aria-label="이번 경기 기록">
+            <div><h3>타자 오늘 기록</h3><p id="today-batting"></p></div>
+            <div><h3>투수 구종 분포</h3><ul id="today-pitches"></ul></div>
+          </section>
+        </aside>
+      </div>
+      <p class="debug" id="debug" hidden></p>
+    </section>
+
+    <section class="screen menu-screen" id="result" aria-labelledby="result-heading" hidden>
+      <div class="menu-wrap results-wrap">
+        <div id="result-report"></div>
+        <div class="menu-actions">
+          <button class="button subtle" id="result-menu" type="button">모드 선택</button>
+          <button class="button primary" id="rematch" type="button">다시 대결</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="local-handoff" class="local-handoff" aria-labelledby="local-handoff-title">
+    <h2 id="local-handoff-title">기기를 넘기세요</h2>
+    <p id="local-handoff-line"></p>
+    <button class="button primary" id="local-ready" type="button">준비 완료</button>
+    <button class="button subtle" id="local-exit" type="button">모드 선택</button>
+  </dialog>
+
+  <dialog id="settings" aria-labelledby="settings-heading">
+    <form method="dialog">
+      <header class="settings-head">
+        <h2 id="settings-heading">설정</h2>
+        <p id="settings-save-notice" role="status" hidden></p>
+      </header>
+      <div class="settings-body">
+        <section class="settings-group" aria-labelledby="settings-group-controls">
+          <h3 id="settings-group-controls">조작</h3>
+          <div class="settings-grid">
+            <div class="settings-item">
+              <label for="difficulty">난이도</label>
+              <select id="difficulty"><option value="easy">쉬움</option><option value="normal">보통</option><option value="hard">어려움</option></select>
+              <p class="setting-desc">상대 AI 수준과 기본 수비·주루 조작 난이도를 정합니다.</p>
+            </div>
+            <div class="settings-item">
+              <label for="speed">게임 속도</label>
+              <select id="speed"><option value="0.8">느리게 · 0.8배</option><option value="1">기본 · 1배</option><option value="1.25">빠르게 · 1.25배</option></select>
+              <p class="setting-desc">투구·타구·주루 전체 전개 속도를 조절합니다.</p>
+            </div>
+            <div class="settings-item">
+              <label>수비 <select id="field-mode">
+                <option value="default">난이도 기본</option><option value="auto">자동</option>
+                <option value="assist">이동 자동·포구만</option><option value="assistThrow">이동 자동·포구와 송구</option><option value="manual">전부 직접</option>
+              </select></label>
+              <p class="setting-desc">타구 이동·포구·송구의 직접 조작 범위를 고릅니다.</p>
+            </div>
+            <div class="settings-item">
+              <label>주루 <select id="run-mode">
+                <option value="default">난이도 기본</option><option value="auto">자동</option>
+                <option value="advance">추가 진루만</option><option value="manual">전부 직접</option>
+              </select></label>
+              <p class="setting-desc">추가 진루·태그업·도루 리드 조작 방식을 고릅니다.</p>
+            </div>
+            <div class="settings-item">
+              <label for="key-limit">감독 승부처 자동 정지 · 경기당</label>
+              <select id="key-limit"><option value="0">끄기</option><option value="1">최대 1회</option><option value="2">최대 2회</option><option value="3">최대 3회</option><option value="4">최대 4회</option><option value="5">최대 5회</option></select>
+              <p class="setting-desc">감독 실황 중 승부처에서 자동 정지할 최대 횟수입니다.</p>
+            </div>
+          </div>
+          <fieldset class="assists">
+            <legend>조작 보조</legend>
+            <div class="assist-item">
+              <label><input id="auto-delivery" type="checkbox"> 타격 시 자동 투구</label>
+              <p class="setting-desc">버튼을 누르지 않아도 잠시 뒤 자동으로 공을 던집니다.</p>
+            </div>
+            <div class="assist-item">
+              <label>타격 조작 <select id="batting-control">
+                <option value="simple">간단 (기본)</option><option value="aim">조준</option>
+              </select></label>
+              <p class="setting-desc">타이밍 링을 보고 스윙하거나 직접 타격 원을 움직입니다.</p>
+            </div>
+            <div class="settings-item settings-control">
+              <label><input id="cursor-assist" type="checkbox"> 타격 원 확대</label>
+              <p class="setting-desc">타격 커서와 정타 판정 원을 넉넉하게 넓힙니다.</p>
+            </div>
+            <div class="assist-item">
+              <label><input id="path-assist" type="checkbox"> 궤적 예고선</label>
+              <p class="setting-desc">투구가 홈으로 휘어지는 예상 궤적선을 미리 보여 줍니다.</p>
+            </div>
+            <div class="assist-item">
+            </div>
+            <div class="assist-item">
+              <label><input id="hit-feedback" type="checkbox" checked> 타격 피드백 표시</label>
+              <p class="setting-desc">스윙 타이밍과 조준 오차, 투구 제구 위치를 표시합니다.</p>
+            </div>
+          </fieldset>
+        </section>
+
+        <section class="settings-group" aria-labelledby="settings-group-display">
+          <h3 id="settings-group-display">화면·연출</h3>
+          <div class="settings-grid">
+            <div class="settings-item">
+              <label>선수 그림 <select id="player-art">
+                <option value="sd">SD (기본)</option><option value="animated">일러스트</option><option value="low">저사양</option><option value="classic">클래식 그림</option>
+              </select></label>
+              <p class="setting-desc">경기 화면에 표시할 선수 그림을 고릅니다.</p>
+            </div>
+            <div class="settings-item">
+              <label>방송 인트로 <select id="intro-mode">
+                <option value="auto">첫 경기 전체 · 이후 빠르게</option><option value="full">항상 전체</option>
+                <option value="quick">항상 빠르게</option><option value="off">끄기</option>
+              </select></label>
+              <p class="setting-desc">경기 시작 전 중계 오프닝과 라인업 연출을 정합니다.</p>
+            </div>
+            <div class="settings-item">
+              <label>경기 연출 <select id="cut-mode">
+                <option value="full">전체 중계</option><option value="short">빠르게 (2배)</option><option value="off">결과만</option>
+              </select></label>
+              <p class="setting-desc">타구 추적부터 수비·주루와 판정까지 중계합니다.</p>
+            </div>
+            <div class="settings-item">
+              <label>플레이 속도 <select id="live-speed">
+                <option value="0.5">0.5배</option><option value="0.75">0.75배</option><option value="1">1배</option>
+              </select></label>
+              <label><input id="race-bars" type="checkbox" checked> 주자·송구 도착 예상 표시</label>
+              <label><input id="key-hints" type="checkbox" checked> 경기 중 단축키 표시</label>
+            </div>
+            <div class="settings-item">
+              <label>투구 카메라 <select id="pitch-camera">
+                <option value="catcher">포수 뒤</option><option value="broadcast">중계 각도</option>
+              </select></label>
+              <p class="setting-desc">타석·투구 화면을 포수 뒤 시점 또는 TV 중계 각도로 봅니다.</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="settings-group" aria-labelledby="settings-group-audio">
+          <h3 id="settings-group-audio">소리</h3>
+          <p class="settings-group-note">브라우저 정책상 첫 클릭이나 터치 이후 소리가 켜집니다.</p>
+          <div class="settings-grid settings-controls">
+            <div class="settings-item settings-control">
+              <label for="volume">효과음 크기 <output id="volume-value" for="volume"></output></label>
+              <input id="volume" type="range" min="0" max="100" step="1">
+              <p class="setting-desc">배트 타구음·포수 미트·심판 콜 크기입니다.</p>
+            </div>
+            <div class="settings-item settings-control">
+              <label for="voice">음성 크기 <output id="voice-value" for="voice"></output></label>
+              <input id="voice" type="range" min="0" max="100" step="1">
+              <p class="setting-desc">중계 아나운서와 이야기 대사 음성 크기입니다.</p>
+            </div>
+            <div class="settings-item settings-control">
+              <label for="crowd">관중 소리 <output id="crowd-value" for="crowd"></output></label>
+              <input id="crowd" type="range" min="0" max="100" step="1">
+              <p class="setting-desc">구장 함성과 응원 분위기 소리 크기입니다.</p>
+            </div>
+            <div class="settings-item settings-control">
+              <label for="music">배경음악 크기 <output id="music-value" for="music"></output></label>
+              <input id="music" type="range" min="0" max="100" step="1">
+              <p class="setting-desc">타이틀·메뉴·경기 배경음악 크기입니다.</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="settings-group" aria-labelledby="settings-group-data">
+          <h3 id="settings-group-data">데이터</h3>
+          <div class="settings-data-actions">
+            <div class="settings-data-card">
+              <button class="button subtle" id="open-roster-editor" type="button">로스터 편집</button>
+              <p class="setting-desc">구단 선수 이름과 능력치를 직접 수정합니다.</p>
+            </div>
+            <div class="settings-data-card">
+              <button class="button subtle" id="reset-onboarding-tips" type="button">처음 안내 다시 보기</button>
+              <p class="setting-desc">닫아 둔 기능별 2줄 안내와 인트로 기록을 초기화합니다.</p>
+            </div>
+            <div class="settings-data-card">
+              <button class="button subtle" id="settings-open-help" type="button">조작 도움말</button>
+              <p class="setting-desc">타격·투구·수비·주루·마구 조작법을 한 장으로 봅니다.</p>
+            </div>
+          </div>
+        </section>
+      </div>
+      <div class="settings-actions">
+        <button class="button primary" type="submit">닫기</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="help-dialog" aria-labelledby="help-heading">
+    <form method="dialog">
+      <header class="help-head">
+        <h2 id="help-heading">한 장 조작법 안내</h2>
+        <p>키보드, 마우스, 터치로 플레이할 수 있습니다. 플레이 속도와 도착 예상 막대는 설정에서 조절합니다.</p>
+      </header>
+      <div class="help-body">
+        <article class="help-card help-card-wide">
+          <h3>경기 단축키</h3>
+          <table class="key-table">
+            <thead><tr><th scope="col">상황</th><th scope="col">조작</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">타격</th><td><kbd>Space</kbd> 또는 화면 탭으로 스윙. 조준 모드는 방향키·<kbd>WASD</kbd>로 타격 원 이동. <kbd>B</kbd> 번트, <kbd>E</kbd> 특수타법</td></tr>
+              <tr><th scope="row">투구</th><td><kbd>1</kbd>–<kbd>5</kbd> 구종, 방향키·<kbd>WASD</kbd> 조준, <kbd>Shift</kbd>+방향키 미세 조준, <kbd>Space</kbd> 투구, <kbd>Shift</kbd>+<kbd>Space</kbd> 전력, <kbd>E</kbd> 마구</td></tr>
+              <tr><th scope="row">주루</th><td><kbd>1</kbd>–<kbd>3</kbd> 주자, <kbd>Q</kbd> 타자 주자, <kbd>→</kbd>/<kbd>D</kbd> 진루, <kbd>←</kbd>/<kbd>A</kbd> 귀루. 이동 중 같은 키로 멈춥니다.</td></tr>
+              <tr><th scope="row">도루</th><td>투구 전 <kbd>1</kbd>–<kbd>3</kbd> 주자 선택, <kbd>L</kbd>/<kbd>K</kbd> 리드 조절, <kbd>S</kbd> 도루, <kbd>Shift</kbd>+<kbd>S</kbd> 더블 스틸. 조준 모드에서 주자가 있을 때 아래 조준은 <kbd>↓</kbd>로 합니다.</td></tr>
+              <tr><th scope="row">수비</th><td>직접 수비에서 방향키·<kbd>WASD</kbd> 또는 드래그로 야수 이동. 포구 뒤 <kbd>1</kbd>–<kbd>4</kbd> 송구(4는 홈), <kbd>C</kbd> 컷오프. 투구 전 <kbd>P</kbd> 뒤 <kbd>1</kbd>–<kbd>3</kbd> 견제, <kbd>O</kbd> 피치아웃</td></tr>
+              <tr><th scope="row">공통</th><td><kbd>Enter</kbd> 진행·확인, <kbd>Space</kbd> 중계 건너뛰기, <kbd>Esc</kbd> 일시정지, <kbd>F1</kbd>/<kbd>?</kbd> 도움말, <kbd>[</kbd>/<kbd>]</kbd> 플레이 속도 전환</td></tr>
+            </tbody>
+          </table>
+        </article>
+        <article class="help-card help-card-wide">
+          <h3>마우스·터치</h3>
+          <p>간단 타격은 공의 링이 작아질 때 클릭하거나 탭합니다. 조준 타격에서는 공이 도착할 지점을 겨냥합니다. 구종을 고르고 코스를 탭하면 바로 투구합니다. 타구 뒤 주자와 베이스를 차례로 누르면 해당 주자를 보낼 수 있습니다. 수비 시 포구 후 베이스를 누르면 송구합니다.</p>
+        </article>
+        <article class="help-card help-card-wide">
+          <h3>마구 · 특수타법 발동</h3>
+          <ul>
+            <li>타석·투구 중 특수 게이지가 <strong>100%</strong>에 도달하면 <kbd>E</kbd> 키 또는 <strong>특수 기술</strong> 버튼으로 발동합니다.</li>
+            <li>발동 시 투수는 마구 궤적·구위가, 타자는 특수타법 파워·컨택이 크게 강화됩니다.</li>
+          </ul>
+        </article>
+      </div>
+      <div class="help-actions">
+        <button class="button subtle" id="help-open-settings" type="button">설정 열기</button>
+        <button class="button primary" type="submit">닫기</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="highlight-view" aria-labelledby="highlight-title">
+    <h2 id="highlight-title">명장면 다시 보기</h2>
+    <canvas width="960" height="540" aria-label="명장면 리플레이"></canvas>
+    <form method="dialog"><button class="button subtle">넘기기</button></form>
+  </dialog>
+  <dialog id="roster-editor" aria-label="로스터 편집"></dialog>
+</body>
+</html>

@@ -1,0 +1,318 @@
+/* 7-F6: 처음 안내 배너, 설정 4묶음 레이아웃, 한 장 조작법 도움말 모달 */
+
+/* 1. 상단 헤더 도움말 버튼 */
+.app-header { justify-content: flex-start; gap: 6px; }
+.app-header #leave-game { margin-left: auto; }
+.app-header #open-help,
+.app-header #open-settings { margin-left: 0; }
+.app-header #leave-game[hidden] ~ #open-help { margin-left: auto; }
+@media (max-width: 440px) {
+  .app-header .button { padding: 6px 10px; font-size: .82rem; min-height: 36px; }
+}
+
+/* 2. 설정 4묶음 (조작 / 화면·연출 / 소리 / 데이터) */
+#settings {
+  width: min(720px, calc(100vw - 20px));
+  max-height: calc(100svh - 20px);
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid #45688a;
+  background: #0e1c30;
+  color: #f2f5fa;
+}
+#settings > form {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  max-height: calc(100svh - 22px);
+  gap: 0;
+}
+.settings-head {
+  padding: 14px 16px 8px;
+  border-bottom: 1px solid #233c58;
+  background: #102036;
+}
+.settings-head h2 { margin: 0; font-size: 1.25rem; color: #ffe9b8; }
+.settings-body {
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 12px 16px;
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+.settings-group {
+  display: grid;
+  gap: 8px;
+  padding: 11px 12px;
+  background: #13253c;
+  border: 1px solid #2b4766;
+  border-radius: 9px;
+  min-width: 0;
+}
+.settings-group > h3 {
+  margin: 0;
+  font-size: .92rem;
+  letter-spacing: .02em;
+  color: #f4cf84;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.settings-group-note {
+  margin: 0;
+  font-size: .76rem;
+  color: #9cb8d4;
+  line-height: 1.35;
+}
+.settings-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px 12px;
+}
+.settings-item {
+  display: grid;
+  gap: 4px;
+  align-content: start;
+  min-width: 0;
+}
+.settings-item > label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: .84rem;
+  font-weight: 700;
+  color: #edf3fa;
+  line-height: 1.25;
+}
+.settings-item > label:has(#pitch-camera) { white-space: nowrap; }
+.settings-item > label > select {
+  min-width: 0;
+  max-width: 68%;
+  flex: 1 1 auto;
+}
+.settings-item > select,
+.settings-item > input[type="range"] {
+  width: 100%;
+  margin: 0;
+}
+.setting-desc {
+  margin: 0;
+  font-size: .74rem;
+  color: #9fb7cf;
+  line-height: 1.32;
+}
+#settings fieldset.assists {
+  margin: 2px 0 0;
+  padding: 9px 10px;
+  border: 1px solid #2a4563;
+  border-radius: 7px;
+  background: #0f2035;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 10px;
+}
+#settings fieldset.assists legend {
+  padding: 0 6px;
+  font-size: .78rem;
+  font-weight: 750;
+  color: #d7e5f4;
+}
+.assist-item {
+  display: grid;
+  gap: 2px;
+  align-content: start;
+}
+.assist-item > label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: .82rem;
+  font-weight: 650;
+  color: #eef4fb;
+}
+.settings-data-actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.settings-data-card {
+  display: grid;
+  gap: 5px;
+  align-content: start;
+}
+.settings-data-card .button {
+  width: 100%;
+  justify-content: center;
+  min-height: 40px;
+}
+#settings .settings-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-top: 1px solid #233c58;
+  background: #102036;
+}
+#settings .settings-actions .button { min-height: 40px; padding-inline: 18px; }
+
+@media (max-width: 600px) {
+  #settings { width: calc(100vw - 14px); max-height: calc(100svh - 14px); }
+  #settings > form { max-height: calc(100svh - 16px); }
+  .settings-head { padding: 12px 12px 8px; }
+  .settings-body { padding: 10px 12px; gap: 10px; }
+  .settings-grid,
+  #settings fieldset.assists,
+  .settings-data-actions { grid-template-columns: minmax(0, 1fr); }
+  .settings-item > label:has(#pitch-camera) { white-space: nowrap; }
+.settings-item > label > select { max-width: 72%; }
+  #settings .settings-actions { padding: 9px 12px; }
+  #settings .settings-actions .button { min-height: 44px; flex: 1; }
+}
+@media (orientation: landscape) and (max-height: 470px) {
+  #settings { width: min(740px, calc(100vw - 16px)); max-height: calc(100svh - 14px); padding: 0; }
+  #settings > form { max-height: calc(100svh - 16px); gap: 0; }
+  .settings-head { padding: 8px 14px 6px; }
+  .settings-body { padding: 8px 14px; gap: 8px; }
+  #settings .settings-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 10px; }
+  #settings fieldset.assists { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #settings .settings-actions { padding: 7px 14px; }
+}
+
+/* 3. 한 장 조작법 도움말 모달 */
+#help-dialog {
+  width: min(760px, calc(100vw - 20px));
+  max-height: calc(100svh - 20px);
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid #496e94;
+  border-radius: 12px;
+  background: #0e1c30;
+  color: #f2f5fa;
+}
+#help-dialog::backdrop,
+#settings::backdrop {
+  background: rgba(5, 11, 20, .74);
+  backdrop-filter: blur(2px);
+}
+#help-dialog > form {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  max-height: calc(100svh - 22px);
+}
+.help-head {
+  padding: 14px 16px 10px;
+  border-bottom: 1px solid #25405e;
+  background: linear-gradient(120deg, #122640, #193654);
+}
+.help-head h2 { margin: 0; font-size: 1.25rem; color: #ffe9b8; }
+.help-head p { margin: 4px 0 0; font-size: .82rem; color: #b9d0e6; }
+.help-body {
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 12px 16px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  align-content: start;
+}
+.help-card {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  padding: 11px 12px;
+  border-radius: 9px;
+  background: #142740;
+  border: 1px solid #2e4c6d;
+}
+.help-card-wide { grid-column: 1 / -1; border-color: #d8ad5e; background: linear-gradient(135deg, #1b2f4d, #2c2842); }
+.help-card h3 { margin: 0; font-size: .95rem; color: #f6d48b; }
+.help-card ul { margin: 0; padding-left: 17px; display: grid; gap: 4px; font-size: .81rem; line-height: 1.4; color: #e2ecf6; word-break: keep-all; }
+.help-card kbd {
+  display: inline-block;
+  padding: 1px 5px;
+  border-radius: 4px;
+  border: 1px solid #6b8cb0;
+  background: #0c1829;
+  color: #ffe9b8;
+  font-size: .75rem;
+  font-weight: 700;
+}
+.help-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 16px;
+  border-top: 1px solid #25405e;
+  background: #102036;
+}
+.help-actions .button { min-height: 40px; }
+@media (max-width: 600px) {
+  #help-dialog { width: calc(100vw - 14px); max-height: calc(100svh - 14px); }
+  #help-dialog > form { max-height: calc(100svh - 16px); }
+  .help-body { grid-template-columns: minmax(0, 1fr); padding: 10px 12px; }
+  .help-actions { padding: 9px 12px; }
+  .help-actions .button { min-height: 44px; flex: 1; }
+}
+
+/* 4. 최초 1회 2줄 기능 안내 카드 (비차단) */
+.onboarding-tip {
+  position: fixed;
+  z-index: 35;
+  right: 14px;
+  bottom: 14px;
+  width: min(370px, calc(100vw - 24px));
+  padding: 11px 13px;
+  border-radius: 10px;
+  border: 1px solid #ecc06c;
+  background: rgba(13, 25, 43, .96);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, .55);
+  color: #f2f6fb;
+  display: grid;
+  gap: 6px;
+}
+.onboarding-tip[hidden] { display: none; }
+.onboarding-tip-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.onboarding-tip-head strong {
+  font-size: .88rem;
+  color: #ffe5a3;
+}
+.onboarding-tip p {
+  margin: 0;
+  font-size: .79rem;
+  line-height: 1.42;
+  color: #dbe8f6;
+  word-break: keep-all;
+}
+.onboarding-tip-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+}
+.onboarding-tip-actions .button {
+  min-height: 32px;
+  padding: 4px 10px;
+  font-size: .78rem;
+}
+@media (max-width: 600px) {
+  .onboarding-tip {
+    top: 52px;
+    right: 10px;
+    left: 10px;
+    bottom: auto;
+    width: auto;
+    padding: 9px 11px;
+  }
+}
